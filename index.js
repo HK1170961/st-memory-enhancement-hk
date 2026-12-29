@@ -495,23 +495,6 @@ jQuery(async () => {
         console.error("外部数据适配器初始化失败:", error);
     }
 
-    // 版本检查
-    fetch("https://raw.githubusercontent.com/HK1170961/st-memory-enhancement/main/manifest.json", {
-        method: "GET",
-        cache: "no-cache"
-    }).then(res => res.json()).then(res => {
-        if (res && res.version) {
-            if (res.version != VERSION) {
-                $("#tableUpdateTag").show()
-                $("#setting_button_new_tag").show() // 显示设置按钮的New标记
-                $("#table_message_tip").text("HK 修改版有更新，请在扩展管理中检查更新。")
-            }
-            else {
-                $("#table_message_tip").text("记忆增强表格 · HK 修改版 " + VERSION)
-            }
-        }
-    })
-
     $('.extraMesButtons').append('<div title="查看表格" class="mes_button open_table_by_id">表格</div>');
 
     // 分离手机和电脑事件
