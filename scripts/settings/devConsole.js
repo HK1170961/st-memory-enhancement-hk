@@ -1,5 +1,5 @@
-import {EDITOR, SYSTEM, USER, BASE} from '../../core/manager.js?v=hk4';
-import JSON5 from '../../utils/json5.min.mjs?v=hk4'
+import {EDITOR, SYSTEM, USER, BASE} from '../../core/manager.js?v=hk5';
+import JSON5 from '../../utils/json5.min.mjs?v=hk5'
 
 let isPopupOpening = false; // 防止在弹窗打开时推送日志导致循环
 let debugEventHistory = [];

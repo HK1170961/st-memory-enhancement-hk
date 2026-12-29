@@ -1,6 +1,6 @@
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk4';
-import {SheetBase} from "./base.js?v=hk4";
-import {cellStyle} from "./utils.js?v=hk4";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk5';
+import {SheetBase} from "./base.js?v=hk5";
+import {cellStyle} from "./utils.js?v=hk5";
 
 export class SheetTemplate extends SheetBase {
     constructor(target = null) {

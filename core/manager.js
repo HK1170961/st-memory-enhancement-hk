@@ -1,22 +1,22 @@
-import { activeHashes } from '../scripts/runtime/tableDefaults.js?v=hk4';
-import { TTable } from "./tTableManager.js?v=hk4";
-import applicationFunctionManager from "../services/appFuncManager.js?v=hk4";
+import { activeHashes } from '../scripts/runtime/tableDefaults.js?v=hk5';
+import { TTable } from "./tTableManager.js?v=hk5";
+import applicationFunctionManager from "../services/appFuncManager.js?v=hk5";
 // 移除旧表格系统引用
-import { consoleMessageToEditor } from "../scripts/settings/devConsole.js?v=hk4";
-import { calculateStringHash, generateRandomNumber, generateRandomString, lazy, readonly, } from "../utils/utility.js?v=hk4";
-import { defaultSettings } from "../data/pluginSetting.js?v=hk4";
-import { Drag } from "../components/dragManager.js?v=hk4";
-import { PopupMenu } from "../components/popupMenu.js?v=hk4";
-import { buildSheetsByTemplates, convertOldTablesToNewSheets } from "../index.js?v=hk4";
-import { getRelativePositionOfCurrentCode } from "../utils/codePathProcessing.js?v=hk4";
-import { pushCodeToQueue } from "../components/_fotTest.js?v=hk4";
-import { createProxy, createProxyWithUserSetting } from "../utils/codeProxy.js?v=hk4";
-import { refreshTempView } from '../scripts/editor/tableTemplateEditView.js?v=hk4';
-import { newPopupConfirm, PopupConfirm } from "../components/popupConfirm.js?v=hk4";
-import { refreshContextView } from "../scripts/editor/chatSheetsDataView.js?v=hk4";
-import { updateSystemMessageTableStatus } from "../scripts/renderer/tablePushToChat.js?v=hk4";
-import {taskTiming} from "../utils/system.js?v=hk4";
-import {updateSelectBySheetStatus} from "../scripts/editor/tableTemplateEditView.js?v=hk4";
+import { consoleMessageToEditor } from "../scripts/settings/devConsole.js?v=hk5";
+import { calculateStringHash, generateRandomNumber, generateRandomString, lazy, readonly, } from "../utils/utility.js?v=hk5";
+import { defaultSettings } from "../data/pluginSetting.js?v=hk5";
+import { Drag } from "../components/dragManager.js?v=hk5";
+import { PopupMenu } from "../components/popupMenu.js?v=hk5";
+import { buildSheetsByTemplates, convertOldTablesToNewSheets } from "../index.js?v=hk5";
+import { getRelativePositionOfCurrentCode } from "../utils/codePathProcessing.js?v=hk5";
+import { pushCodeToQueue } from "../components/_fotTest.js?v=hk5";
+import { createProxy, createProxyWithUserSetting } from "../utils/codeProxy.js?v=hk5";
+import { refreshTempView } from '../scripts/editor/tableTemplateEditView.js?v=hk5';
+import { newPopupConfirm, PopupConfirm } from "../components/popupConfirm.js?v=hk5";
+import { refreshContextView } from "../scripts/editor/chatSheetsDataView.js?v=hk5";
+import { updateSystemMessageTableStatus } from "../scripts/renderer/tablePushToChat.js?v=hk5";
+import {taskTiming} from "../utils/system.js?v=hk5";
+import {updateSelectBySheetStatus} from "../scripts/editor/tableTemplateEditView.js?v=hk5";
 
 let derivedData = {}
 

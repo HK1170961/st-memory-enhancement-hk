@@ -1,6 +1,6 @@
-import { editGuard } from './tableDefaults.js?v=hk4';
-import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js?v=hk4';
-import { parseLooseDict } from '../../utils/stringUtil.js?v=hk4';
+import { editGuard } from './tableDefaults.js?v=hk5';
+import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js?v=hk5';
+import { parseLooseDict } from '../../utils/stringUtil.js?v=hk5';
 
 /**
  * 修复值中不正确的转义单引号
@@ -46,7 +46,7 @@ function handleTableEditTag(matches) {
             if (lastParenIndex !== -1) {
                 const sliced = fullCall.slice(0, lastParenIndex);
                 const argsPart = sliced.slice(sliced.indexOf("(") + 1);
-                const args = argsPart.match(/("[^"]*"|\{.*\}|[0-9]+)/g)?.map(s => s.trim());
+                const args = argsPart.match(/("[^"]*"|\{[\s\S]*\}|[0-9]+)/g)?.map(s => s.trim());
                 if (!args) continue
                 A.push({
                     type: positions[i].name,
@@ -85,10 +85,11 @@ export function parseTableEditTag(piece, mesIndex = -1, ignoreCheck = false) {
     console.log("解析到的表格编辑指令", tableEditActions)
 
     const { piece: prePiece } = mesIndex === -1 ? BASE.getLastSheetsPiece(1) : BASE.getLastSheetsPiece(mesIndex - 1, 1000, false)
-    const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(prePiece)).filter(sheet => sheet.enable)
+    const enabledSheets = BASE.hashSheetsToSheets(BASE.activeHashes(prePiece)).filter(sheet => sheet.enable)
+    const sheets = enabledSheets.filter(sheet => sheet.sendToContext !== false)
     console.log("执行指令时的信息", sheets)
     executeBatch(tableEditActions, sheets)
-    sheets.forEach(sheet => sheet.save(piece, true))
+    enabledSheets.forEach(sheet => sheet.save(piece, true))
     console.log("聊天模板：", BASE.sheetsData.context)
     console.log("获取到的表格数据", prePiece)
     console.log("测试总chat", USER.getContext().chat)
@@ -104,8 +105,10 @@ export function executeTableEditActions(matches, referencePiece) {
     tableEditActions.forEach((action, index) => tableEditActions[index].action = classifyParams(formatParams(action.param)))
     console.log("解析到的表格编辑指令", tableEditActions)
 
-    const sheets = (USER.getContext().chatMetadata?.hkTableDefaults
-        ? BASE.getLastestSheets() : BASE.getChatSheets()).filter(sheet => sheet.enable)
+    const sourceSheets = USER.getContext().chatMetadata?.hkTableDefaults
+        ? (BASE.getLastestSheets() ?? BASE.getChatSheets()) : BASE.getChatSheets()
+    const enabledSheets = sourceSheets.filter(sheet => sheet.enable)
+    const sheets = enabledSheets.filter(sheet => sheet.sendToContext !== false)
     if (!sheets || sheets.length === 0) {
         console.error("executeTableEditActions: 未找到任何启用的表格实例，操作中止。");
         return false;
@@ -119,7 +122,7 @@ export function executeTableEditActions(matches, referencePiece) {
         console.error("executeTableEditActions: 无法获取当前聊天片段，保存操作失败。");
         return false;
     }
-    sheets.forEach(sheet => sheet.save(currentPiece, true))
+    enabledSheets.forEach(sheet => sheet.save(currentPiece, true))
 
     console.log("聊天模板：", BASE.sheetsData.context)
     console.log("测试总chat", USER.getContext().chat)

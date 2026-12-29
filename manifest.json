@@ -3,9 +3,9 @@
     "loading_order": 100,
     "requires": [],
     "optional": [],
-    "js": "hk4.js",
+    "js": "hk5.js",
     "css": "assets/styles/style.css",
     "author": "muyoo / HK1170961",
-    "version": "2.2.14-HK.4",
+    "version": "2.2.14-HK.5",
     "homePage": "https://github.com/HK1170961/st-memory-enhancement-hk"
 }

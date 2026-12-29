@@ -1,6 +1,6 @@
 // formManager.js
-import { BASE } from '../core/manager.js?v=hk4';
-import { PopupMenu } from './popupMenu.js?v=hk4';
+import { BASE } from '../core/manager.js?v=hk5';
+import { PopupMenu } from './popupMenu.js?v=hk5';
 
 class Form {
     constructor(formConfig, initialData, updateCallback) {

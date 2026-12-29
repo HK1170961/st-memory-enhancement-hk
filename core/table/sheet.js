@@ -1,8 +1,8 @@
-import { recordSheetSave } from '../../scripts/runtime/tableDefaults.js?v=hk4';
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk4';
-import { SheetBase } from "./base.js?v=hk4";
-import { cellStyle, filterSavingData } from "./utils.js?v=hk4";
-import { Cell } from "./cell.js?v=hk4";
+import { recordSheetSave } from '../../scripts/runtime/tableDefaults.js?v=hk5';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk5';
+import { SheetBase } from "./base.js?v=hk5";
+import { cellStyle, filterSavingData } from "./utils.js?v=hk5";
+import { Cell } from "./cell.js?v=hk5";
 /**
  * 表格类，用于管理表格数据
  * @description 表格类用于管理表格数据，包括表格的名称、域、类型、单元格数据等
@@ -304,7 +304,7 @@ export class Sheet extends SheetBase {
     }
 
     getJson() {
-        const sheetDataToSave = this.filterSavingData(["uid", "name", "domain", "type", "enable", "required", "tochat", "triggerSend", "triggerSendDeep", "config", "sourceData", "content"])
+        const sheetDataToSave = this.filterSavingData(["uid", "name", "domain", "type", "enable", "required", "tochat", "sendToContext", "triggerSend", "triggerSendDeep", "config", "sourceData", "content"])
         delete sheetDataToSave.cellHistory
         delete sheetDataToSave.hashSheet
         sheetDataToSave.sourceData = this.source.data

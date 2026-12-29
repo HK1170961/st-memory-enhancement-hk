@@ -1,16 +1,16 @@
-import { protectedCount } from './tableDefaults.js?v=hk4';
+import { protectedCount } from './tableDefaults.js?v=hk5';
 // absoluteRefresh.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
-import { convertOldTablesToNewSheets } from "../../index.js?v=hk4";
-import { executeTableEditActions, getTableEditTag } from "../runtime/tableEditParser.js?v=hk4";
-import JSON5 from '../../utils/json5.min.mjs?v=hk4'
-import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk4";
-import { TableTwoStepSummary } from "./separateTableUpdate.js?v=hk4";
-import { estimateTokenCount, handleCustomAPIRequest, handleMainAPIRequest } from "../settings/standaloneAPI.js?v=hk4";
-import { profile_prompts } from "../../data/profile_prompts.js?v=hk4";
-import { Form } from '../../components/formManager.js?v=hk4';
-import { refreshRebuildTemplate } from "../settings/userExtensionSetting.js?v=hk4"
-import { safeParse } from '../../utils/stringUtil.js?v=hk4';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk5';
+import { convertOldTablesToNewSheets } from "../../index.js?v=hk5";
+import { executeTableEditActions, getTableEditTag } from "../runtime/tableEditParser.js?v=hk5";
+import JSON5 from '../../utils/json5.min.mjs?v=hk5'
+import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk5";
+import { TableTwoStepSummary } from "./separateTableUpdate.js?v=hk5";
+import { estimateTokenCount, handleCustomAPIRequest, handleMainAPIRequest } from "../settings/standaloneAPI.js?v=hk5";
+import { profile_prompts } from "../../data/profile_prompts.js?v=hk5";
+import { Form } from '../../components/formManager.js?v=hk5';
+import { refreshRebuildTemplate } from "../settings/userExtensionSetting.js?v=hk5"
+import { safeParse } from '../../utils/stringUtil.js?v=hk5';
 
 // 在解析响应后添加验证
 function validateActions(actions) {
@@ -806,15 +806,19 @@ export async function updateSceneTime() {
         }
 
         const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(lastestPiece));
-        const enabledSheets = sheets.filter(sheet => sheet.enable);
+        const enabledSheets = sheets.filter(sheet => sheet.enable && sheet.sendToContext !== false);
 
         if (enabledSheets.length === 0) {
             EDITOR.error("没有启用的表格，无法更新场景");
             return;
         }
 
-        const lockedRows = USER.getContext().chatMetadata?.hkTableDefaults?.sheets[enabledSheets[0].uid]
-        if (lockedRows?.slice(1).some(row => row[0] === enabledSheets[0].hashSheet[1]?.[0])) {
+        const foundSpacetimeIndex = enabledSheets.findIndex(s => s.name === '时空表格' || s.name.includes('时空'));
+        const spacetimeIndex = foundSpacetimeIndex !== -1 ? foundSpacetimeIndex : 0;
+        const spacetimeSheet = enabledSheets[spacetimeIndex];
+
+        const lockedRows = USER.getContext().chatMetadata?.hkTableDefaults?.sheets[spacetimeSheet.uid]
+        if (lockedRows?.slice(1).some(row => row[0] === spacetimeSheet.hashSheet[1]?.[0])) {
             EDITOR.info('场景更新的目标行已保存为默认，请手动修改。')
             return 'cancel'
         }
@@ -826,16 +830,18 @@ export async function updateSceneTime() {
             USER.tableBaseSetting?.rebuild_token_limit_value || 0
         );
 
-        const spacetimeSheet = enabledSheets.find(s => s.name === '时空表格' || s.name.includes('时空'));
         let currentSpacetimeData = '';
         if (spacetimeSheet) {
             const csv = spacetimeSheet.getSheetCSV();
             const headers = spacetimeSheet.getCellsByRowIndex(0).slice(1)
                 .map((cell, idx) => `${idx}:${cell.data.value}`).join(', ');
-            currentSpacetimeData = `时空表格列索引: ${headers}\n当前数据:\n${csv}`;
+            currentSpacetimeData = `目标表格索引: ${spacetimeIndex} (${spacetimeSheet.name})\n时空表格列索引: ${headers}\n当前数据:\n${csv}`;
         }
 
-        const systemContent = `你是剧情场景更新助手。根据聊天记录分析场景变化，仅输出 <tableEdit> 操作。\n\n${currentSpacetimeData}\n\n# 列索引\n0:日期  1:时间  2:地点  3:角色名\n\n# 更新规则（仅更新有变化的列）\n- 日期：剧情跨天时更新，沿用现有格式\n- 时间：剧情明确时间推进时更新（如"傍晚"、"三天后"），沿用现有格式\n- 地点：角色移至新地点时更新，仅填地点名\n- 角色：新角色出场或旧角色离场时更新，仅填角色名，多个用 / 分隔\n- 禁用逗号与双引号，语义分隔用 /\n\n# 输出格式\n<tableEdit>\n<!--\nupdateRow(0, 0, {1: "21:40", 2: "家"})\n-->\n</tableEdit>\n\n# 约束\n1. 仅输出 <tableEdit> 标签及注释，无变化则输出空标签\n2. 日期/时间格式须与表格现有数据一致\n3. 角色列仅填角色名，严禁动作/场景/对话描写\n4. 禁止操作其他表格\n5. 禁止输出思考过程或解释`;
+        const actionExample = spacetimeSheet.isEmpty()
+            ? `insertRow(${spacetimeIndex}, {1: "21:40", 2: "家"})`
+            : `updateRow(${spacetimeIndex}, 0, {1: "21:40", 2: "家"})`;
+        const systemContent = `你是剧情场景更新助手。根据聊天记录分析场景变化，仅输出 <tableEdit> 操作。\n\n${currentSpacetimeData}\n\n# 列索引\n0:日期  1:时间  2:地点  3:角色名\n\n# 更新规则（仅更新有变化的列）\n- 日期：剧情跨天时更新，沿用现有格式\n- 时间：剧情明确时间推进时更新（如"傍晚"、"三天后"），沿用现有格式\n- 地点：角色移至新地点时更新，仅填地点名\n- 角色：新角色出场或旧角色离场时更新，仅填角色名，多个用 / 分隔\n- 禁用逗号与双引号，语义分隔用 /\n\n# 输出格式\n<tableEdit>\n<!--\n${actionExample}\n-->\n</tableEdit>\n\n# 约束\n1. 仅输出 <tableEdit> 标签及注释，无变化则输出空标签\n2. 日期/时间格式须与表格现有数据一致\n3. 角色列仅填角色名，严禁动作/场景/对话描写\n4. 仅操作表格索引 ${spacetimeIndex}，禁止操作其他表格\n5. 禁止输出思考过程或解释`;
 
         const userContent = `根据聊天记录判断场景变化并更新：\n\n${chatHistory}`;
         const orderedPrompts = [

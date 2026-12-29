@@ -1,8 +1,8 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
-import { executeIncrementalUpdateFromSummary, updateSceneTime } from "./absoluteRefresh.js?v=hk4";
-import { newPopupConfirm } from '../../components/popupConfirm.js?v=hk4';
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk5';
+import { executeIncrementalUpdateFromSummary, updateSceneTime } from "./absoluteRefresh.js?v=hk5";
+import { newPopupConfirm } from '../../components/popupConfirm.js?v=hk5';
 import { reloadCurrentChat } from "/script.js"
-import {getTablePrompt,initTableData, undoSheets} from "../../index.js?v=hk4"
+import {getTablePrompt,initTableData, undoSheets} from "../../index.js?v=hk5"
 
 let toBeExecuted = [];
 
@@ -78,11 +78,12 @@ export async function TableTwoStepSummary(mode) {
 
     const {piece: todoPiece} = USER.getChatPiece()
 
-    if (todoPiece === undefined) {
+    if (!todoPiece) {
         console.log('未找到待填表的对话片段');
         EDITOR.error('未找到待填表的对话片段，请检查当前对话是否正确。');
         return;
     }
+    const swipeUid = getSwipeUid(todoPiece);
     let todoChats = todoPiece.mes;
 
     console.log('待填表的对话片段:', todoChats);
@@ -104,7 +105,7 @@ export async function TableTwoStepSummary(mode) {
 
     if (confirmResult === false) {
         console.log('用户取消执行独立填表: ', `(${todoChats.length}) `, toBeExecuted);
-        MarkChatAsWaiting(currentPiece, swipeUid);
+        MarkChatAsWaiting(todoPiece, swipeUid);
     } else if (confirmResult === 'extra_action') {
         console.log('用户选择仅更新剧情场景: ', `(${todoChats.length}) `);
         EDITOR.info('开始更新剧情场景（时间、地点、角色）...');
@@ -168,9 +169,10 @@ export async function manualSummaryChat(todoChats, confirmResult) {
 
     console.log('执行独立填表（增量更新）结果:', r);
     if (r === 'success') {
+        const referenceSwipeUid = getSwipeUid(referencePiece);
         toBeExecuted.forEach(chat => {
             const chatSwipeUid = getSwipeUid(chat);
-            chat.two_step_links[chatSwipeUid].push(swipeUid);
+            chat.two_step_links[chatSwipeUid].push(referenceSwipeUid);
         });
         toBeExecuted = [];
 

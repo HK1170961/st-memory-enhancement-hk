@@ -1,6 +1,6 @@
-import {DERIVED, EDITOR, SYSTEM, USER} from "../../core/manager.js?v=hk4";
-import {getChatSheetsView} from "../editor/chatSheetsDataView.js?v=hk4";
-import {getEditView, updateTableContainerPosition} from "../editor/tableTemplateEditView.js?v=hk4";
+import {DERIVED, EDITOR, SYSTEM, USER} from "../../core/manager.js?v=hk5";
+import {getChatSheetsView} from "../editor/chatSheetsDataView.js?v=hk5";
+import {getEditView, updateTableContainerPosition} from "../editor/tableTemplateEditView.js?v=hk5";
 
 // 全局变量定义 (保持不变)
 let tableDrawer = null;

@@ -1,13 +1,13 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
-import {updateSystemMessageTableStatus, updateAlternateTable} from "../renderer/tablePushToChat.js?v=hk4";
-import {rebuildSheets , modifyRebuildTemplate, newRebuildTemplate, deleteRebuildTemplate, exportRebuildTemplate, importRebuildTemplate, triggerStepByStepNow} from "../runtime/absoluteRefresh.js?v=hk4";
-import {generateDeviceId} from "../../utils/utility.js?v=hk4";
-import {updateModelList, handleApiTestRequest ,processApiKey} from "./standaloneAPI.js?v=hk4";
-import {filterTableDataPopup} from "../../data/pluginSetting.js?v=hk4";
-import {initRefreshTypeSelector} from "../runtime/absoluteRefresh.js?v=hk4";
-import {rollbackVersion} from "../../services/debugs.js?v=hk4";
-import {customSheetsStylePopup} from "../editor/customSheetsStyle.js?v=hk4";
-import {buildSheetsByTemplates} from "../../index.js?v=hk4"
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk5';
+import {updateSystemMessageTableStatus, updateAlternateTable} from "../renderer/tablePushToChat.js?v=hk5";
+import {rebuildSheets , modifyRebuildTemplate, newRebuildTemplate, deleteRebuildTemplate, exportRebuildTemplate, importRebuildTemplate, triggerStepByStepNow} from "../runtime/absoluteRefresh.js?v=hk5";
+import {generateDeviceId} from "../../utils/utility.js?v=hk5";
+import {updateModelList, handleApiTestRequest ,processApiKey} from "./standaloneAPI.js?v=hk5";
+import {filterTableDataPopup} from "../../data/pluginSetting.js?v=hk5";
+import {initRefreshTypeSelector} from "../runtime/absoluteRefresh.js?v=hk5";
+import {rollbackVersion} from "../../services/debugs.js?v=hk5";
+import {customSheetsStylePopup} from "../editor/customSheetsStyle.js?v=hk5";
+import {buildSheetsByTemplates} from "../../index.js?v=hk5"
 
 /**
  * 格式化深度设置

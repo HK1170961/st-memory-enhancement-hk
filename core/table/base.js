@@ -1,5 +1,5 @@
-import {Cell} from "./cell.js?v=hk4";
-import {filterSavingData} from "./utils.js?v=hk4";
+import {Cell} from "./cell.js?v=hk5";
+import {filterSavingData} from "./utils.js?v=hk5";
 
 const SheetDomain = {
     global: 'global',
@@ -33,6 +33,7 @@ export class SheetBase {
         this.enable = true;                     // 用于标记是否启用
         this.required = false;                  // 用于标记是否必填
         this.tochat = true;                     // 用于标记是否发送到聊天
+        this.sendToContext = true;              // 用于标记是否发送到上下文
         this.triggerSend = false;               // 用于标记是否触发发送给AI
         this.triggerSendDeep = 1;               // 用于记录触发发送的深度
 

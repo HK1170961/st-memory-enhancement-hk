@@ -1,7 +1,7 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
-import {getColumnLetter} from "../../core/table/utils.js?v=hk4";
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk5';
+import {getColumnLetter} from "../../core/table/utils.js?v=hk5";
 // import { deleteRow, insertRow, updateRow } from "../oldTableActions.js";
-// import JSON5 from '../../utils/json5.min.mjs?v=hk4'
+// import JSON5 from '../../utils/json5.min.mjs?v=hk5'
 
 const histories = `
 <style>

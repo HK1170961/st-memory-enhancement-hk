@@ -1,19 +1,21 @@
-import { captureDefaults, protectedCount } from '../runtime/tableDefaults.js?v=hk4';
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
-import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk4";
-import { findNextChatWhitTableData, undoSheets } from "../../index.js?v=hk4";
-import { rebuildSheets, updateSceneTime } from "../runtime/absoluteRefresh.js?v=hk4";
-import { openTableHistoryPopup } from "./tableHistory.js?v=hk4";
-import { PopupMenu } from "../../components/popupMenu.js?v=hk4";
-import { openTableStatisticsPopup } from "./tableStatistics.js?v=hk4";
-import { openCellHistoryPopup } from "./cellHistory.js?v=hk4";
-import { openSheetStyleRendererPopup } from "./sheetStyleEditor.js?v=hk4";
-import { Cell } from "../../core/table/cell.js?v=hk4";
+import { captureDefaults, protectedCount } from '../runtime/tableDefaults.js?v=hk5';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk5';
+import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk5";
+import { findNextChatWhitTableData, undoSheets } from "../../index.js?v=hk5";
+import { rebuildSheets, updateSceneTime } from "../runtime/absoluteRefresh.js?v=hk5";
+import { openTableHistoryPopup } from "./tableHistory.js?v=hk5";
+import { PopupMenu } from "../../components/popupMenu.js?v=hk5";
+import { openTableStatisticsPopup } from "./tableStatistics.js?v=hk5";
+import { openCellHistoryPopup } from "./cellHistory.js?v=hk5";
+import { openSheetStyleRendererPopup } from "./sheetStyleEditor.js?v=hk5";
+import { Cell } from "../../core/table/cell.js?v=hk5";
 
 let tablePopup = null
 let copyTableData = null
 let selectedCell = null
 let editModeSelectedRows = []
+let batchPendingEdits = new Map()
+let batchDeletedRows = new Set()
 let viewSheetsContainer = null
 const userTableEditInfo = {
     chatIndex: null,
@@ -57,7 +59,7 @@ async function pasteTable() {
     if (confirmation) {
         if (copyTableData) {
             const tables = JSON.parse(copyTableData)
-            if (!tables.mate === 'chatSheets') return EDITOR.error("导入失败：文件格式不正确")
+            if (tables.mate?.type !== 'chatSheets') return EDITOR.error("导入失败：文件格式不正确")
             BASE.applyJsonToChatSheets(tables)
             await renderSheetsDOM()
             EDITOR.success('粘贴成功')
@@ -72,7 +74,7 @@ async function pasteTable() {
  * @param {number} mesId 需要导入表格的消息id
  */
 async function importTable(mesId, viewSheetsContainer) {
-    if (mesId === -1) {
+    if (mesId === -1 || !USER.getChatPiece()?.piece) {
         EDITOR.error("没有记录载体，表格是保存在聊天记录中的，请聊至少一轮后再重试")
         return
     }
@@ -99,17 +101,18 @@ async function importTable(mesId, viewSheetsContainer) {
             // 4. 定义 FileReader 的 onload 事件处理函数
             // 当文件读取成功后，会触发 onload 事件
             reader.onload = async function (loadEvent) {
-                const button = { text: '导入模板及数据', result: 3 }
                 const popup = new EDITOR.Popup("导入将替换当前表格并清除默认行保护，是否继续？", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "导入模板及数据", cancelButton: "取消" });
                 const result = await popup.show()
                 if (result) {
-                    const tables = JSON.parse(loadEvent.target.result)
-                    console.log("导入内容", tables, tables.mate, !(tables.mate === 'chatSheets'))
-                    if (!(tables.mate?.type === 'chatSheets')) return EDITOR.error("导入失败：文件格式不正确", "请检查你导入的是否是表格数据")
-                    if (result === 3)
-                        BASE.applyJsonToChatSheets(tables, "data")
-                    else
-                        BASE.applyJsonToChatSheets(tables)
+                    let tables
+                    try {
+                        tables = JSON.parse(loadEvent.target.result)
+                    } catch (error) {
+                        return EDITOR.error("导入失败：JSON 格式无效", error.message, error)
+                    }
+                    console.log("导入内容", tables, tables.mate)
+                    if (tables.mate?.type !== 'chatSheets') return EDITOR.error("导入失败：文件格式不正确", "请检查你导入的是否是表格数据")
+                    BASE.applyJsonToChatSheets(tables)
                     await renderSheetsDOM()
                     EDITOR.success('导入成功')
                 }
@@ -166,11 +169,12 @@ function getTableJson(mate) {
  * @param {Element} viewSheetsContainer 表格容器DOM
  */
 async function clearTable(mesId, viewSheetsContainer) {
-    if (mesId === -1) return
+    const chat = USER.getContext()?.chat || []
+    if (mesId === -1 && chat.length === 0 && !USER.getContext().chatMetadata?.hkTableDefaults) return
     const confirmation = await EDITOR.callGenericPopup('清空当前对话的所有表格数据和默认行保护，并重置历史记录，该操作无法回退，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
     if (confirmation) {
         delete USER.getContext().chatMetadata.hkTableDefaults
-        await USER.getContext().chat.forEach((piece => {
+        chat.forEach((piece => {
             delete piece.hkDefaultIds
             if (piece.hash_sheets) {
                 delete piece.hash_sheets
@@ -246,9 +250,37 @@ async function columnDataEdit(cell) {
 }
 
 function batchEditMode(cell) {
+    const targetSheet = cell.parent;
+    batchPendingEdits = new Map();
+    batchDeletedRows = new Set();
     DERIVED.any.batchEditMode = true;
-    DERIVED.any.batchEditModeSheet = cell.parent;
-    EDITOR.confirm(`正在编辑 #${cell.parent.name} 的行`, '取消', '完成').then((r) => {
+    DERIVED.any.batchEditModeSheet = targetSheet;
+    EDITOR.confirm(`正在编辑 #${targetSheet.name} 的行`, '取消', '完成').then((r) => {
+        if (r) {
+            if (document.activeElement && document.activeElement.isContentEditable) {
+                document.activeElement.blur();
+            }
+            let changed = false;
+            for (const [targetCell, value] of batchPendingEdits.entries()) {
+                const [rowIndex] = targetCell.position;
+                const rowHeaderUid = rowIndex > 0 ? targetSheet.hashSheet[rowIndex]?.[0] : null;
+                if (rowHeaderUid && batchDeletedRows.has(rowHeaderUid)) continue;
+                targetCell.newAction(Cell.CellAction.editCell, { value }, false);
+                changed = true;
+            }
+            for (const rowHeaderUid of batchDeletedRows) {
+                const rowHeaderCell = targetSheet.cells.get(rowHeaderUid);
+                if (rowHeaderCell && rowHeaderCell.position[0] > 0) {
+                    rowHeaderCell.newAction(Cell.CellAction.deleteSelfRow, {}, false);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                targetSheet.save();
+            }
+        }
+        batchPendingEdits = new Map();
+        batchDeletedRows = new Set();
         DERIVED.any.batchEditMode = false;
         DERIVED.any.batchEditModeSheet = null;
         renderSheetsDOM();
@@ -287,18 +319,18 @@ export function cellClickEditModeEvent(cell) {
         $(deleteDiv).on('click', (e) => {
             e.stopPropagation();
             e.preventDefault();
-            handleAction(cell, Cell.CellAction.deleteSelfRow)
-            //if (cell.locked) return
-
-            /* cell.parent.hashSheet.forEach(row => {
-                if (row[0] === cell.uid) {
-                    row.forEach((hash) => {
-                        const target = cell.parent.cells.get(hash)
-                        target._pre_deletion = !target._pre_deletion
-                        target.element.style.backgroundColor = target._pre_deletion ? '#ff000044' : ''
-                    })
-                }
-            }) */
+            const isDeleted = batchDeletedRows.has(cell.uid);
+            if (isDeleted) {
+                batchDeletedRows.delete(cell.uid);
+            } else {
+                batchDeletedRows.add(cell.uid);
+            }
+            const rowEl = cell.element.parentElement;
+            if (rowEl) {
+                rowEl.style.opacity = isDeleted ? '' : '0.45';
+                rowEl.style.textDecoration = isDeleted ? '' : 'line-through';
+                rowEl.style.backgroundColor = isDeleted ? '' : '#ff000022';
+            }
         })
 
         $(rightDiv).append(deleteDiv)
@@ -308,11 +340,16 @@ export function cellClickEditModeEvent(cell) {
     } else if (cell.type === Cell.CellType.cell) {
         cell.element.style.cursor = 'text'
         cell.element.contentEditable = true
-        cell.element.focus()
         cell.element.addEventListener('blur', (e) => {
             e.stopPropagation();
             e.preventDefault();
-            cell.data.value = cell.element.textContent.trim()
+            const nextValue = cell.element.textContent.trim();
+            const originalValue = cell.data.value ?? '';
+            if (nextValue !== originalValue) {
+                batchPendingEdits.set(cell, nextValue);
+            } else {
+                batchPendingEdits.delete(cell);
+            }
         })
     }
 
@@ -611,7 +648,7 @@ function updateDefaultStatus(message = '') {
     button.textContent = savingDefaults ? '正在保存…' : '保存为默认'
     const status = latest ? (count ? '已保护 ' + count + ' 行' : '活动表格 · 尚未保护') :
         '历史表格 · 第 ' + DERIVED.any.renderDeep + ' 层（只读）'
-    indicator.textContent = 'HK.4 · ' + (message || status)
+    indicator.textContent = 'HK.5 · ' + (message || status)
 }
 
 async function saveCurrentDefaults() {
@@ -690,7 +727,7 @@ async function initTableView(mesId) {
     })
     // 点击清空表格按钮
     $(document).on('click', '#clear_table_button', function () {
-        EDITOR.tryBlock(clearTable, "清空表格失败", userTableEditInfo.chatIndex, viewSheetsContainer);
+        EDITOR.tryBlock(clearTable, "清空表格失败", DERIVED.any.renderDeep ?? -1, viewSheetsContainer);
     })
     $(document).on('click', '#table_rebuild_button', function () {
         EDITOR.tryBlock(rebuildSheets, "重建表格失败");
@@ -712,7 +749,7 @@ async function initTableView(mesId) {
     })
     // 点击导入表格按钮
     $(document).on('click', '#import_table_button', function () {
-        EDITOR.tryBlock(importTable, "导入表格失败", userTableEditInfo.chatIndex, viewSheetsContainer);
+        EDITOR.tryBlock(importTable, "导入表格失败", DERIVED.any.renderDeep ?? -1, viewSheetsContainer);
     })
     // 点击导出表格按钮
     $(document).on('click', '#export_table_button', function () {

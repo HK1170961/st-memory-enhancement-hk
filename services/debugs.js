@@ -1,4 +1,4 @@
-import { SYSTEM, USER} from "../core/manager.js?v=hk4";
+import { SYSTEM, USER} from "../core/manager.js?v=hk5";
 
 // /**______________________请注意不要把填写后的API密钥上传了______________________*/
 // /**

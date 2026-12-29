@@ -1,11 +1,11 @@
 // tableTemplateEditView.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
-import { PopupMenu } from '../../components/popupMenu.js?v=hk4';
-import { Form } from '../../components/formManager.js?v=hk4';
-import { openSheetStyleRendererPopup } from "./sheetStyleEditor.js?v=hk4";
-import { compareDataDiff } from "../../utils/utility.js?v=hk4";
-import {SheetBase} from "../../core/table/base.js?v=hk4"
-import { Cell } from '../../core/table/cell.js?v=hk4';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk5';
+import { PopupMenu } from '../../components/popupMenu.js?v=hk5';
+import { Form } from '../../components/formManager.js?v=hk5';
+import { openSheetStyleRendererPopup } from "./sheetStyleEditor.js?v=hk5";
+import { compareDataDiff } from "../../utils/utility.js?v=hk5";
+import {SheetBase} from "../../core/table/base.js?v=hk5"
+import { Cell } from '../../core/table/cell.js?v=hk5';
 
 let drag = null;
 let currentPopupMenu = null;

@@ -1,4 +1,4 @@
-import { USER } from "../core/manager.js?v=hk4";
+import { USER } from "../core/manager.js?v=hk5";
 
 /**
  * 替换字符串中的user标签
@@ -46,19 +46,29 @@ export function truncateAfterLastParenthesis(str) {
  */
 export function parseLooseDict(str) {
     const result = {};
-    const content = str.replace(/\s+/g, '').replace(/\\"/g, '"').slice(1, -1);
-    console.log("解析",content)
+    const trimmed = str.trim();
+    const content = trimmed.slice(1, -1);
+    console.log("解析", content)
     let i = 0;
     const len = content.length;
 
+    const skipWs = () => {
+        while (i < len && /\s/.test(content[i])) i++;
+    };
+
     while (i < len) {
+        skipWs();
+        if (i >= len) break;
+
         // 读取 key
         let key = '';
         while (i < len && content[i] !== ':') {
             key += content[i++];
         }
         key = key.trim().replace(/^["'“]|["'”]$/g, ''); // 去除引号
+        if (i >= len) break;
         i++; // 跳过冒号
+        skipWs();
 
         // 读取 value
         let value = '';
@@ -80,16 +90,24 @@ export function parseLooseDict(str) {
             const char = content[i];
 
             if (inString) {
+                if (char === '\\' && i + 1 < len && (content[i + 1] === '"' || content[i + 1] === "'")) {
+                    const nextQuote = content[i + 1];
+                    value += nextQuote === quoteChar ? (quoteChar === '"' ? "'" : '"') : nextQuote;
+                    i += 2;
+                    continue;
+                }
                 // 如果遇到嵌套引号，替换为另一种
                 if (char === quoteChar) {
-                    if (content[i + 1] === ',' || content[i + 1] === '，' || content[i + 1] == null) {
-                        i++; // 跳过结尾引号
+                    let next = i + 1;
+                    while (next < len && /\s/.test(content[next])) next++;
+                    if (next >= len || content[next] === ',' || content[next] === '，') {
+                        i = next; // 跳过结尾引号及之后的空白
                         break;
                     } else {
                         if (char === '"') {
-                            value +=  "'"
+                            value += "'"
                         } else if (char === "'") {
-                            value +=  '"'
+                            value += '"'
                         } else {
                             value += char
                         }
@@ -101,7 +119,7 @@ export function parseLooseDict(str) {
                 value += char;
             } else {
                 // 无引号字符串，直到逗号结束
-                if (char === ',') break;
+                if (char === ',' || char === '，') break;
                 value += char;
             }
 
@@ -110,8 +128,8 @@ export function parseLooseDict(str) {
 
         result[key] = value.trim().replace(/,/g, '/'); // 替换逗号
 
-        // 跳过分隔符和空格
-        while (i < len && (content[i] === ',' || content[i] === '，' || content[i] === ' ')) {
+        // 跳过分隔符和空白
+        while (i < len && (content[i] === ',' || content[i] === '，' || /\s/.test(content[i]))) {
             i++;
         }
     }

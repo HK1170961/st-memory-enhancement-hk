@@ -1,8 +1,8 @@
 // standaloneAPI.js
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
-import LLMApiService from "../../services/llmApi.js?v=hk4";
-import {isTokenHub, tokenHubRequest} from "../../services/tokenHub.js?v=hk4";
-import {PopupConfirm} from "../../components/popupConfirm.js?v=hk4";
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk5';
+import LLMApiService from "../../services/llmApi.js?v=hk5";
+import {isTokenHub, tokenHubRequest} from "../../services/tokenHub.js?v=hk5";
+import {PopupConfirm} from "../../components/popupConfirm.js?v=hk5";
 
 let loadingToast = null;
 let currentApiKeyIndex = 0;// 用于记录当前使用的API Key的索引
@@ -684,7 +684,7 @@ export function ext_getAllTables() {
     const allData = tables.map(table => {
         if (!table.enable) return null; // 跳过禁用的表格
         const header = table.getHeader();
-        const body = table.getBody();
+        const body = table.getContent(false);
         const fullData = [header, ...body];
 
         return {

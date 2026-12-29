@@ -1,7 +1,7 @@
 // tablePushToChat.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
-import { parseSheetRender, loadValueSheetBySheetHashSheet } from "./sheetCustomRenderer.js?v=hk4";
-import { replaceUserTag } from "../../utils/stringUtil.js?v=hk4";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk5';
+import { parseSheetRender, loadValueSheetBySheetHashSheet } from "./sheetCustomRenderer.js?v=hk5";
+import { replaceUserTag } from "../../utils/stringUtil.js?v=hk5";
 
 
 /**
@@ -402,11 +402,11 @@ export async function openTableRendererPopup() {
         // console.warn("openTableRendererPopup: 未能获取到有效的 table 对象。");
         return;
     }
-    const sheets = BASE.hashSheetsToSheets(sheetsData)[0];
+    const sheets = BASE.hashSheetsToSheets(sheetsData);
     let sheetElements = '';
     for (let sheet of sheets) {
-        if (!sheet.tochat) continue;
-        if (!sheet.data.customStyle || sheet.data.customStyle === '') {
+        if (!sheet.enable || !sheet.tochat) continue;
+        if (!sheet.data?.customStyle || sheet.data.customStyle === '') {
             sheetElements += sheet.renderSheet().outerHTML;
             continue;
         }
@@ -414,12 +414,12 @@ export async function openTableRendererPopup() {
     }
 
     const $dlg = $(tableRendererPopup.dlg);
-    const $htmlEditor = $dlg.find('#htmlEditor');
+    const $htmlEditor = $dlg.find('#table_to_chat_replace');
     const $tableRendererDisplay = $dlg.find('#tableRendererDisplay');
 
     // 修改中实时渲染
-    console.log("openTableRendererPopup-elements.rendererDisplay 是否存在:", !!elements.rendererDisplay);
-    console.log("jQuery 对象长度:", elements.rendererDisplay?.length || 0);
+    console.log("openTableRendererPopup-$tableRendererDisplay 是否存在:", $tableRendererDisplay.length > 0);
+    console.log("jQuery 对象长度:", $tableRendererDisplay.length);
     const renderHTML = () => {
         $tableRendererDisplay.html(sheetElements);
     };

@@ -1,5 +1,5 @@
 // dragManager.js
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../core/manager.js?v=hk4';
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../core/manager.js?v=hk5';
 
 /**
  * @description 拖拽管理器 - 用于管理拖拽操作

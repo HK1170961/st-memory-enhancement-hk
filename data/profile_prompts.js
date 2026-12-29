@@ -1,4 +1,4 @@
-import {switchLanguage} from "../services/translate.js?v=hk4";
+import {switchLanguage} from "../services/translate.js?v=hk5";
 
 export const profile_prompts = await switchLanguage('__profile_prompts__', {
     "rebuild_base": {
