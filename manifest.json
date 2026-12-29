@@ -1,0 +1,11 @@
+{
+    "display_name": "记忆增强表格（HK 修改版）",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "assets/styles/style.css",
+    "author": "muyoo / HK1170961",
+    "version": "2.2.14-HK.1",
+    "homePage": "https://github.com/HK1170961/st-memory-enhancement"
+}
