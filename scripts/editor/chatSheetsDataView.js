@@ -1,14 +1,14 @@
-import { captureDefaults, protectedCount } from '../runtime/tableDefaults.js';
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js';
-import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js";
-import { findNextChatWhitTableData, undoSheets } from "../../index.js";
-import { rebuildSheets, updateSceneTime } from "../runtime/absoluteRefresh.js";
-import { openTableHistoryPopup } from "./tableHistory.js";
-import { PopupMenu } from "../../components/popupMenu.js";
-import { openTableStatisticsPopup } from "./tableStatistics.js";
-import { openCellHistoryPopup } from "./cellHistory.js";
-import { openSheetStyleRendererPopup } from "./sheetStyleEditor.js";
-import { Cell } from "../../core/table/cell.js";
+import { captureDefaults, protectedCount } from '../runtime/tableDefaults.js?v=hk4';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
+import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk4";
+import { findNextChatWhitTableData, undoSheets } from "../../index.js?v=hk4";
+import { rebuildSheets, updateSceneTime } from "../runtime/absoluteRefresh.js?v=hk4";
+import { openTableHistoryPopup } from "./tableHistory.js?v=hk4";
+import { PopupMenu } from "../../components/popupMenu.js?v=hk4";
+import { openTableStatisticsPopup } from "./tableStatistics.js?v=hk4";
+import { openCellHistoryPopup } from "./cellHistory.js?v=hk4";
+import { openSheetStyleRendererPopup } from "./sheetStyleEditor.js?v=hk4";
+import { Cell } from "../../core/table/cell.js?v=hk4";
 
 let tablePopup = null
 let copyTableData = null
@@ -489,6 +489,26 @@ function handleAction(cell, action) {
     if (cell.type === Cell.CellType.column_header) BASE.refreshTempView(true)
 }
 
+function markProtectedRows(sheet, defaults) {
+    const saved = defaults?.sheets[sheet.uid]
+    if (!saved) return
+    const locked = new Set(saved.slice(1).map(row => row[0]))
+    for (const row of sheet.hashSheet.slice(1)) {
+        if (!locked.has(row[0])) continue
+        const header = sheet.cells.get(row[0])?.element
+        if (!header) continue
+        header.title = '默认行 · AI 不可修改或删除'
+        header.style.boxShadow = 'inset 3px 0 #6aaaff'
+        const lock = document.createElement('i')
+        lock.className = 'fa-solid fa-lock'
+        lock.style.cssText = 'font-size:0.75em;margin-right:4px;color:#80baff;pointer-events:none'
+        header.prepend(lock)
+        for (const id of row) {
+            sheet.cells.get(id)?.element?.classList.remove('insert-item', 'update-item')
+        }
+    }
+}
+
 export async function renderEditableSheetsDOM(_sheets, _viewSheetsContainer, _cellClickEvent = cellClickEvent) {
     for (let [index, sheet] of _sheets.entries()) {
         if (!sheet.enable) continue
@@ -516,7 +536,9 @@ export async function renderEditableSheetsDOM(_sheets, _viewSheetsContainer, _ce
         } else {
             sheetElement = await instance.renderSheet(_cellClickEvent)
         }
-        // 已集成到 Sheet.renderSheet 内部，这里无需再次调用
+        if (DERIVED.any.isRenderLastest && _viewSheetsContainer === viewSheetsContainer) {
+            markProtectedRows(instance, USER.getContext().chatMetadata?.hkTableDefaults)
+        }
         console.log("渲染表格：", sheetElement)
         $(sheetContainer).append(sheetElement)
 
@@ -571,45 +593,90 @@ async function renderSheetsDOM(mesId = -1) {
     task.log()
     $(viewSheetsContainer).empty()
     viewSheetsContainer.style.paddingBottom = '150px'
-    renderEditableSheetsDOM(sheets, viewSheetsContainer, DERIVED.any.isRenderLastest ? undefined : () => { })
-    const count = protectedCount(USER.getContext().chatMetadata?.hkTableDefaults)
-    $(initializedTableView).find('#hk_save_defaults').prop('disabled', !DERIVED.any.isRenderLastest)
-    $(initializedTableView).find('#table_indicator').text(DERIVED.any.isRenderLastest ? '活动表格' + (count ? ' · 已保护 ' + count + ' 行' : '') : `现在是第${deep}轮对话中的旧表格，不可被更改`)
+    updateDefaultStatus()
+    await renderEditableSheetsDOM(sheets, viewSheetsContainer, DERIVED.any.isRenderLastest ? undefined : () => { })
     task.log()
 }
 
+let initializedTableView = null
+let savingDefaults = false
+
+function updateDefaultStatus(message = '') {
+    if (!initializedTableView) return
+    const button = initializedTableView.querySelector('#hk_save_defaults')
+    const indicator = initializedTableView.querySelector('#table_indicator')
+    const latest = DERIVED.any.isRenderLastest
+    const count = protectedCount(USER.getContext().chatMetadata?.hkTableDefaults)
+    button.disabled = savingDefaults || !latest
+    button.textContent = savingDefaults ? '正在保存…' : '保存为默认'
+    const status = latest ? (count ? '已保护 ' + count + ' 行' : '活动表格 · 尚未保护') :
+        '历史表格 · 第 ' + DERIVED.any.renderDeep + ' 层（只读）'
+    indicator.textContent = 'HK.4 · ' + (message || status)
+}
+
 async function saveCurrentDefaults() {
-    const { deep, piece } = BASE.getLastSheetsPiece()
+    if (savingDefaults) return
     const { chatMetadata } = USER.getContext()
+    const { deep, piece } = BASE.getLastSheetsPiece()
     if (!DERIVED.any.isRenderLastest || deep !== DERIVED.any.renderDeep || !USER.getChatPiece().piece) {
-        return EDITOR.info('请先打开当前聊天的最新表格。')
+        updateDefaultStatus('请先打开最新表格')
+        return EDITOR.info('请先打开当前聊天的最新表格。', '', 4000)
     }
     const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(piece))
     const next = captureDefaults(sheets)
     const count = protectedCount(next)
-    if (!count) return EDITOR.info('当前没有可保护的数据行。')
+    if (!count) {
+        updateDefaultStatus('没有可保护的数据行')
+        return EDITOR.info('当前没有可保护的数据行。', '', 4000)
+    }
     const previous = chatMetadata.hkTableDefaults
+    savingDefaults = true
+    updateDefaultStatus('正在保存 ' + count + ' 行…')
     chatMetadata.hkTableDefaults = next
     try {
         if (await USER.saveChat() === false) throw new Error('酒馆未保存聊天')
     } catch (error) {
         chatMetadata.hkTableDefaults = previous
-        return EDITOR.error('保存默认表格失败', error.message, error)
+        throw error
+    } finally {
+        savingDefaults = false
+        updateDefaultStatus()
     }
     if (USER.getContext().chatMetadata !== chatMetadata) return
-    EDITOR.success(`当前聊天已保护 ${count} 行，AI 可追加新行。`)
+    EDITOR.success(`已保存为默认，当前聊天已保护 ${count} 行。`, '', 4500)
     await renderSheetsDOM()
+    if (USER.getContext().chatMetadata === chatMetadata) {
+        updateDefaultStatus('已保存为默认 · 已保护 ' + count + ' 行')
+    }
 }
 
-let initializedTableView = null
+function bindDefaultButton(view) {
+    let button = view.querySelector('#hk_save_defaults')
+    if (!button) {
+        button = document.createElement('button')
+        button.id = 'hk_save_defaults'
+        button.className = 'menu_button'
+        button.style.cssText = 'width:auto;white-space:nowrap'
+        view.querySelector('#table_update_time_button').before(button)
+    }
+    button.type = 'button'
+    button.textContent = '保存为默认'
+    button.title = '将当前聊天所有表的已有行设为默认，禁止 AI 修改或删除'
+    view.querySelector('#table_indicator').setAttribute('role', 'status')
+    button.onclick = async () => {
+        try {
+            await saveCurrentDefaults()
+        } catch (error) {
+            updateDefaultStatus('未能确认保存，请重新打开聊天核对')
+            EDITOR.error('未能确认保存默认表格', error.message, error, 6000)
+        }
+    }
+}
+
 async function initTableView(mesId) {
-    initializedTableView = $(await SYSTEM.getTemplate('manager')).get(0);
-    viewSheetsContainer = initializedTableView.querySelector('#tableContainer');
-    initializedTableView.querySelector('#hk_save_defaults')?.addEventListener('click', async function () {
-        this.disabled = true
-        try { await saveCurrentDefaults() }
-        finally { this.disabled = !DERIVED.any.isRenderLastest }
-    })
+    initializedTableView = $(await SYSTEM.getTemplate('manager')).filter('#table_manager_container').get(0)
+    viewSheetsContainer = initializedTableView.querySelector('#tableContainer')
+    bindDefaultButton(initializedTableView)
     // setTableEditTips($(initializedTableView).find('#tableEditTips'));    // 确保在 table_manager_container 存在的情况下查找 tableEditTips
 
     // 设置编辑提示

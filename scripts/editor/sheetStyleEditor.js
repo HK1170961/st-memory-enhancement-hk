@@ -1,6 +1,6 @@
 // sheetStyleEditor.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js';
-import { initializeText, parseSheetRender, loadValueSheetBySheetHashSheet } from "../renderer/sheetCustomRenderer.js";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
+import { initializeText, parseSheetRender, loadValueSheetBySheetHashSheet } from "../renderer/sheetCustomRenderer.js?v=hk4";
 
 let elements = null;
 let templateInstance = null;

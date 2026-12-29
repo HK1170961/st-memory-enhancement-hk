@@ -1,5 +1,5 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js';
-import { Cell } from '../../core/table/cell.js';
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
+import { Cell } from '../../core/table/cell.js?v=hk4';
 
 const histories = `
 <style>

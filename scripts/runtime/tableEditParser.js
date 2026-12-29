@@ -1,6 +1,6 @@
-import { editGuard } from './tableDefaults.js';
-import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js';
-import { parseLooseDict } from '../../utils/stringUtil.js';
+import { editGuard } from './tableDefaults.js?v=hk4';
+import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js?v=hk4';
+import { parseLooseDict } from '../../utils/stringUtil.js?v=hk4';
 
 /**
  * 修复值中不正确的转义单引号

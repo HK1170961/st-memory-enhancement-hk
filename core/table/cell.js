@@ -1,6 +1,6 @@
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js';
-import {getColumnLetter} from "./utils.js";
-import {SheetBase} from "./base.js";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk4';
+import {getColumnLetter} from "./utils.js?v=hk4";
+import {SheetBase} from "./base.js?v=hk4";
 
 const CellAction = {
     editCell: 'editCell',

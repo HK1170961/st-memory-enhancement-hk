@@ -1,8 +1,8 @@
-import { recordSheetSave } from '../../scripts/runtime/tableDefaults.js';
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js';
-import { SheetBase } from "./base.js";
-import { cellStyle, filterSavingData } from "./utils.js";
-import { Cell } from "./cell.js";
+import { recordSheetSave } from '../../scripts/runtime/tableDefaults.js?v=hk4';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk4';
+import { SheetBase } from "./base.js?v=hk4";
+import { cellStyle, filterSavingData } from "./utils.js?v=hk4";
+import { Cell } from "./cell.js?v=hk4";
 /**
  * 表格类，用于管理表格数据
  * @description 表格类用于管理表格数据，包括表格的名称、域、类型、单元格数据等

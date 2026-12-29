@@ -1,8 +1,8 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js';
-import { executeIncrementalUpdateFromSummary, updateSceneTime } from "./absoluteRefresh.js";
-import { newPopupConfirm } from '../../components/popupConfirm.js';
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
+import { executeIncrementalUpdateFromSummary, updateSceneTime } from "./absoluteRefresh.js?v=hk4";
+import { newPopupConfirm } from '../../components/popupConfirm.js?v=hk4';
 import { reloadCurrentChat } from "/script.js"
-import {getTablePrompt,initTableData, undoSheets} from "../../index.js"
+import {getTablePrompt,initTableData, undoSheets} from "../../index.js?v=hk4"
 
 let toBeExecuted = [];
 

@@ -1,5 +1,5 @@
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../core/manager.js';
-import {switchLanguage} from "../services/translate.js";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../core/manager.js?v=hk4';
+import {switchLanguage} from "../services/translate.js?v=hk4";
 
 
 /**

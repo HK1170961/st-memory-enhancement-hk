@@ -1,4 +1,4 @@
-import {SYSTEM, USER} from "../core/manager.js";
+import {SYSTEM, USER} from "../core/manager.js?v=hk4";
 
 // Static map to track temporarily disabled popups by ID
 const disabledPopups = {};

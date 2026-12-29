@@ -1,32 +1,32 @@
-import { defaultPrompt } from './scripts/runtime/tableDefaults.js';
-import { APP, BASE, DERIVED, EDITOR, SYSTEM, USER } from './core/manager.js';
-import { openTableRendererPopup, updateSystemMessageTableStatus } from "./scripts/renderer/tablePushToChat.js";
-import { loadSettings } from "./scripts/settings/userExtensionSetting.js";
-import { ext_getAllTables, ext_exportAllTablesAsJson } from './scripts/settings/standaloneAPI.js';
-import { openTableDebugLogPopup } from "./scripts/settings/devConsole.js";
-import { TableTwoStepSummary } from "./scripts/runtime/separateTableUpdate.js";
-import { initTest } from "./components/_fotTest.js";
-import { initAppHeaderTableDrawer, openAppHeaderTableDrawer } from "./scripts/renderer/appHeaderTableBaseDrawer.js";
-import { initRefreshTypeSelector } from './scripts/runtime/absoluteRefresh.js';
-import {refreshTempView} from "./scripts/editor/tableTemplateEditView.js";
-import { functionToBeRegistered } from "./services/debugs.js";
-import { replaceUserTag } from "./utils/stringUtil.js";
-import {executeTranslation} from "./services/translate.js";
-import applicationFunctionManager from "./services/appFuncManager.js"
-import {SheetBase} from "./core/table/base.js";
-import { initExternalDataAdapter } from './external-data-adapter.js';
+import { defaultPrompt } from './scripts/runtime/tableDefaults.js?v=hk4';
+import { APP, BASE, DERIVED, EDITOR, SYSTEM, USER } from './core/manager.js?v=hk4';
+import { openTableRendererPopup, updateSystemMessageTableStatus } from "./scripts/renderer/tablePushToChat.js?v=hk4";
+import { loadSettings } from "./scripts/settings/userExtensionSetting.js?v=hk4";
+import { ext_getAllTables, ext_exportAllTablesAsJson } from './scripts/settings/standaloneAPI.js?v=hk4';
+import { openTableDebugLogPopup } from "./scripts/settings/devConsole.js?v=hk4";
+import { TableTwoStepSummary } from "./scripts/runtime/separateTableUpdate.js?v=hk4";
+import { initTest } from "./components/_fotTest.js?v=hk4";
+import { initAppHeaderTableDrawer, openAppHeaderTableDrawer } from "./scripts/renderer/appHeaderTableBaseDrawer.js?v=hk4";
+import { initRefreshTypeSelector } from './scripts/runtime/absoluteRefresh.js?v=hk4';
+import {refreshTempView} from "./scripts/editor/tableTemplateEditView.js?v=hk4";
+import { functionToBeRegistered } from "./services/debugs.js?v=hk4";
+import { replaceUserTag } from "./utils/stringUtil.js?v=hk4";
+import {executeTranslation} from "./services/translate.js?v=hk4";
+import applicationFunctionManager from "./services/appFuncManager.js?v=hk4"
+import {SheetBase} from "./core/table/base.js?v=hk4";
+import { initExternalDataAdapter } from './external-data-adapter.js?v=hk4';
 import {
     parseTableEditTag,
     executeTableEditActions,
     getTableEditActionsStr,
     replaceTableEditTag,
     getTableEditTag,
-} from './scripts/runtime/tableEditParser.js';
+} from './scripts/runtime/tableEditParser.js?v=hk4';
 
 
 console.log("______________________记忆插件：开始加载______________________")
 
-const VERSION = '2.2.14-HK.3'
+const VERSION = '2.2.14-HK.4'
 
 /**
  * 通过表格索引查找表格结构

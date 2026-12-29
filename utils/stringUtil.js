@@ -1,4 +1,4 @@
-import { USER } from "../core/manager.js";
+import { USER } from "../core/manager.js?v=hk4";
 
 /**
  * 替换字符串中的user标签

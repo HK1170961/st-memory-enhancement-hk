@@ -1,5 +1,5 @@
-import {EDITOR, USER} from '../core/manager.js';
-import {isTokenHub, callTokenHub} from './tokenHub.js';
+import {EDITOR, USER} from '../core/manager.js?v=hk4';
+import {isTokenHub, callTokenHub} from './tokenHub.js?v=hk4';
 // @ts-ignore
 let ChatCompletionService = undefined;
 try {

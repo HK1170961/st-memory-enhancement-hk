@@ -1,5 +1,5 @@
-import {Cell} from "./cell.js";
-import {filterSavingData} from "./utils.js";
+import {Cell} from "./cell.js?v=hk4";
+import {filterSavingData} from "./utils.js?v=hk4";
 
 const SheetDomain = {
     global: 'global',

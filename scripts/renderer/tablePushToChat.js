@@ -1,7 +1,7 @@
 // tablePushToChat.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js';
-import { parseSheetRender, loadValueSheetBySheetHashSheet } from "./sheetCustomRenderer.js";
-import { replaceUserTag } from "../../utils/stringUtil.js";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
+import { parseSheetRender, loadValueSheetBySheetHashSheet } from "./sheetCustomRenderer.js?v=hk4";
+import { replaceUserTag } from "../../utils/stringUtil.js?v=hk4";
 
 
 /**

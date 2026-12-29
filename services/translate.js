@@ -1,4 +1,4 @@
-import applicationFunctionManager from "./appFuncManager.js";
+import applicationFunctionManager from "./appFuncManager.js?v=hk4";
 
 let _lang = undefined;
 let _translations = undefined;

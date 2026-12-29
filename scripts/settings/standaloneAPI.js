@@ -1,8 +1,8 @@
 // standaloneAPI.js
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js';
-import LLMApiService from "../../services/llmApi.js";
-import {isTokenHub, tokenHubRequest} from "../../services/tokenHub.js";
-import {PopupConfirm} from "../../components/popupConfirm.js";
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk4';
+import LLMApiService from "../../services/llmApi.js?v=hk4";
+import {isTokenHub, tokenHubRequest} from "../../services/tokenHub.js?v=hk4";
+import {PopupConfirm} from "../../components/popupConfirm.js?v=hk4";
 
 let loadingToast = null;
 let currentApiKeyIndex = 0;// 用于记录当前使用的API Key的索引

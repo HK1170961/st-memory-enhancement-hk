@@ -1,16 +1,16 @@
-import { protectedCount } from './tableDefaults.js';
+import { protectedCount } from './tableDefaults.js?v=hk4';
 // absoluteRefresh.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js';
-import { convertOldTablesToNewSheets } from "../../index.js";
-import { executeTableEditActions, getTableEditTag } from "../runtime/tableEditParser.js";
-import JSON5 from '../../utils/json5.min.mjs'
-import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js";
-import { TableTwoStepSummary } from "./separateTableUpdate.js";
-import { estimateTokenCount, handleCustomAPIRequest, handleMainAPIRequest } from "../settings/standaloneAPI.js";
-import { profile_prompts } from "../../data/profile_prompts.js";
-import { Form } from '../../components/formManager.js';
-import { refreshRebuildTemplate } from "../settings/userExtensionSetting.js"
-import { safeParse } from '../../utils/stringUtil.js';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk4';
+import { convertOldTablesToNewSheets } from "../../index.js?v=hk4";
+import { executeTableEditActions, getTableEditTag } from "../runtime/tableEditParser.js?v=hk4";
+import JSON5 from '../../utils/json5.min.mjs?v=hk4'
+import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk4";
+import { TableTwoStepSummary } from "./separateTableUpdate.js?v=hk4";
+import { estimateTokenCount, handleCustomAPIRequest, handleMainAPIRequest } from "../settings/standaloneAPI.js?v=hk4";
+import { profile_prompts } from "../../data/profile_prompts.js?v=hk4";
+import { Form } from '../../components/formManager.js?v=hk4';
+import { refreshRebuildTemplate } from "../settings/userExtensionSetting.js?v=hk4"
+import { safeParse } from '../../utils/stringUtil.js?v=hk4';
 
 // 在解析响应后添加验证
 function validateActions(actions) {

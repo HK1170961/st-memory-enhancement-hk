@@ -1,4 +1,4 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../core/manager.js';
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../core/manager.js?v=hk4';
 
 /**
  * @description 辅助函数，递归创建 Proxy
