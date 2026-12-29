@@ -1,4 +1,5 @@
-import { BASE, DERIVED, USER } from '../../core/manager.js';
+import { editGuard } from './tableDefaults.js';
+import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js';
 import { parseLooseDict } from '../../utils/stringUtil.js';
 
 /**
@@ -84,11 +85,9 @@ export function parseTableEditTag(piece, mesIndex = -1, ignoreCheck = false) {
     console.log("解析到的表格编辑指令", tableEditActions)
 
     const { piece: prePiece } = mesIndex === -1 ? BASE.getLastSheetsPiece(1) : BASE.getLastSheetsPiece(mesIndex - 1, 1000, false)
-    const sheets = BASE.hashSheetsToSheets(prePiece.hash_sheets).filter(sheet => sheet.enable)
+    const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(prePiece)).filter(sheet => sheet.enable)
     console.log("执行指令时的信息", sheets)
-    for (const EditAction of sortActions(tableEditActions)) {
-        executeAction(EditAction, sheets)
-    }
+    executeBatch(tableEditActions, sheets)
     sheets.forEach(sheet => sheet.save(piece, true))
     console.log("聊天模板：", BASE.sheetsData.context)
     console.log("获取到的表格数据", prePiece)
@@ -105,16 +104,15 @@ export function executeTableEditActions(matches, referencePiece) {
     tableEditActions.forEach((action, index) => tableEditActions[index].action = classifyParams(formatParams(action.param)))
     console.log("解析到的表格编辑指令", tableEditActions)
 
-    const sheets = BASE.getChatSheets().filter(sheet => sheet.enable)
+    const sheets = (USER.getContext().chatMetadata?.hkTableDefaults
+        ? BASE.getLastestSheets() : BASE.getChatSheets()).filter(sheet => sheet.enable)
     if (!sheets || sheets.length === 0) {
         console.error("executeTableEditActions: 未找到任何启用的表格实例，操作中止。");
         return false;
     }
 
     console.log("执行指令时的信息 (来自 BASE.getChatSheets)", sheets)
-    for (const EditAction of sortActions(tableEditActions)) {
-        executeAction(EditAction, sheets)
-    }
+    if (!executeBatch(tableEditActions, sheets)) return false
 
     const { piece: currentPiece } = USER.getChatPiece();
     if (!currentPiece) {
@@ -126,6 +124,18 @@ export function executeTableEditActions(matches, referencePiece) {
     console.log("聊天模板：", BASE.sheetsData.context)
     console.log("测试总chat", USER.getContext().chat)
     return true
+}
+
+function executeBatch(actions, sheets) {
+    const allowed = editGuard(sheets, USER.getContext().chatMetadata?.hkTableDefaults)
+    let skipped = 0
+    let changed = false
+    for (const action of sortActions(actions)) {
+        if (!allowed(action)) skipped++
+        else if (executeAction(action, sheets) === 1) changed = true
+    }
+    if (skipped) EDITOR.info(`默认行保护已跳过 ${skipped} 条指令。`)
+    return changed
 }
 
 /**

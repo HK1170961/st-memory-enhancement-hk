@@ -1,3 +1,4 @@
+import { activeHashes } from '../scripts/runtime/tableDefaults.js';
 import { TTable } from "./tTableManager.js";
 import applicationFunctionManager from "../services/appFuncManager.js";
 // 移除旧表格系统引用
@@ -212,6 +213,7 @@ export const BASE = {
                 else return BASE.createChatSheetByJson(sheetData)
             }
         }).filter(Boolean)
+        delete USER.getContext().chatMetadata.hkTableDefaults
         if(type === 'data') return BASE.saveChatSheets()
         const oldSheets = BASE.getChatSheets().filter(sheet => !newSheets.some(newSheet => newSheet.uid === sheet.uid))
         oldSheets.forEach(sheet => sheet.enable = false)
@@ -274,6 +276,9 @@ export const BASE = {
         const {piece} = swipeInfo.isSwipe?swipeInfo.deep===-1?{piece:BASE.initHashSheet()}: BASE.getLastSheetsPiece(swipeInfo.deep-1,1000,false):BASE.getLastSheetsPiece()
         return piece
     },
+    activeHashes(piece) {
+        return activeHashes(piece, USER.getContext().chatMetadata?.hkTableDefaults)
+    },
     hashSheetsToSheets(hashSheets) {
         if (!hashSheets) {
             return [];
@@ -282,12 +287,13 @@ export const BASE = {
             if (hashSheets[sheet.uid]) {
                 sheet.hashSheet = hashSheets[sheet.uid].map(row => row.map(hash => hash));
             }else sheet.initHashSheet()
+            sheet.markPositionCacheDirty()
         })
     },
     getLastestSheets(){
         const { piece, deep } = BASE.getLastSheetsPiece();
         if (!piece || !piece.hash_sheets) return
-        return BASE.hashSheetsToSheets(piece.hash_sheets);
+        return BASE.hashSheetsToSheets(BASE.activeHashes(piece));
     },
     initHashSheet(force = false) {
         if (force || (BASE.sheetsData.context.length === 0)) {

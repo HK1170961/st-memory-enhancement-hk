@@ -1,3 +1,4 @@
+import { captureDefaults, protectedCount } from '../runtime/tableDefaults.js';
 import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js';
 import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js";
 import { findNextChatWhitTableData, undoSheets } from "../../index.js";
@@ -52,7 +53,7 @@ async function pasteTable() {
         EDITOR.error("没有记录载体，表格是保存在聊天记录中的，请聊至少一轮后再重试")
         return
     }
-    const confirmation = await EDITOR.callGenericPopup('粘贴会清空原有的表格数据，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
+    const confirmation = await EDITOR.callGenericPopup('粘贴会清空原有的表格数据和默认行保护，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
     if (confirmation) {
         if (copyTableData) {
             const tables = JSON.parse(copyTableData)
@@ -99,7 +100,7 @@ async function importTable(mesId, viewSheetsContainer) {
             // 当文件读取成功后，会触发 onload 事件
             reader.onload = async function (loadEvent) {
                 const button = { text: '导入模板及数据', result: 3 }
-                const popup = new EDITOR.Popup("请选择导入的部分", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "导入模板及数据", cancelButton: "取消" });
+                const popup = new EDITOR.Popup("导入将替换当前表格并清除默认行保护，是否继续？", EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "导入模板及数据", cancelButton: "取消" });
                 const result = await popup.show()
                 if (result) {
                     const tables = JSON.parse(loadEvent.target.result)
@@ -166,9 +167,11 @@ function getTableJson(mate) {
  */
 async function clearTable(mesId, viewSheetsContainer) {
     if (mesId === -1) return
-    const confirmation = await EDITOR.callGenericPopup('清空当前对话的所有表格数据，并重置历史记录，该操作无法回退，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
+    const confirmation = await EDITOR.callGenericPopup('清空当前对话的所有表格数据和默认行保护，并重置历史记录，该操作无法回退，是否继续？', EDITOR.POPUP_TYPE.CONFIRM, '', { okButton: "继续", cancelButton: "取消" });
     if (confirmation) {
+        delete USER.getContext().chatMetadata.hkTableDefaults
         await USER.getContext().chat.forEach((piece => {
+            delete piece.hkDefaultIds
             if (piece.hash_sheets) {
                 delete piece.hash_sheets
             }
@@ -553,7 +556,7 @@ async function renderSheetsDOM(mesId = -1) {
     else DERIVED.any.isRenderLastest = false;
     DERIVED.any.renderDeep = deep;
 
-    const sheets = BASE.hashSheetsToSheets(piece.hash_sheets);
+    const sheets = BASE.hashSheetsToSheets(DERIVED.any.isRenderLastest ? BASE.activeHashes(piece) : piece.hash_sheets);
     sheets.forEach((sheet) => {
         sheet.hashSheet = sheet.hashSheet.filter((row) => {
             return (sheet.cells.get(row[0])?.isDeleted !== true);
@@ -569,14 +572,44 @@ async function renderSheetsDOM(mesId = -1) {
     $(viewSheetsContainer).empty()
     viewSheetsContainer.style.paddingBottom = '150px'
     renderEditableSheetsDOM(sheets, viewSheetsContainer, DERIVED.any.isRenderLastest ? undefined : () => { })
-    $("#table_indicator").text(DERIVED.any.isRenderLastest ? "现在是可修改的活动表格" : `现在是第${deep}轮对话中的旧表格，不可被更改`)
+    const count = protectedCount(USER.getContext().chatMetadata?.hkTableDefaults)
+    $(initializedTableView).find('#hk_save_defaults').prop('disabled', !DERIVED.any.isRenderLastest)
+    $(initializedTableView).find('#table_indicator').text(DERIVED.any.isRenderLastest ? '活动表格' + (count ? ' · 已保护 ' + count + ' 行' : '') : `现在是第${deep}轮对话中的旧表格，不可被更改`)
     task.log()
+}
+
+async function saveCurrentDefaults() {
+    const { deep, piece } = BASE.getLastSheetsPiece()
+    const { chatMetadata } = USER.getContext()
+    if (!DERIVED.any.isRenderLastest || deep !== DERIVED.any.renderDeep || !USER.getChatPiece().piece) {
+        return EDITOR.info('请先打开当前聊天的最新表格。')
+    }
+    const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(piece))
+    const next = captureDefaults(sheets)
+    const count = protectedCount(next)
+    if (!count) return EDITOR.info('当前没有可保护的数据行。')
+    const previous = chatMetadata.hkTableDefaults
+    chatMetadata.hkTableDefaults = next
+    try {
+        if (await USER.saveChat() === false) throw new Error('酒馆未保存聊天')
+    } catch (error) {
+        chatMetadata.hkTableDefaults = previous
+        return EDITOR.error('保存默认表格失败', error.message, error)
+    }
+    if (USER.getContext().chatMetadata !== chatMetadata) return
+    EDITOR.success(`当前聊天已保护 ${count} 行，AI 可追加新行。`)
+    await renderSheetsDOM()
 }
 
 let initializedTableView = null
 async function initTableView(mesId) {
     initializedTableView = $(await SYSTEM.getTemplate('manager')).get(0);
     viewSheetsContainer = initializedTableView.querySelector('#tableContainer');
+    initializedTableView.querySelector('#hk_save_defaults')?.addEventListener('click', async function () {
+        this.disabled = true
+        try { await saveCurrentDefaults() }
+        finally { this.disabled = !DERIVED.any.isRenderLastest }
+    })
     // setTableEditTips($(initializedTableView).find('#tableEditTips'));    // 确保在 table_manager_container 存在的情况下查找 tableEditTips
 
     // 设置编辑提示

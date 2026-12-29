@@ -130,7 +130,7 @@ export async function manualSummaryChat(todoChats, confirmResult) {
         return;
     }
 
-    if (initialPiece.hash_sheets && Object.keys(initialPiece.hash_sheets).length > 0) {
+    if (!USER.getContext().chatMetadata?.hkTableDefaults && initialPiece.hash_sheets && Object.keys(initialPiece.hash_sheets).length > 0) {
         console.log('[Memory Enhancement] 立即填表：检测到表格中有数据，执行恢复操作...');
         try {
             await undoSheets(0);
@@ -142,7 +142,7 @@ export async function manualSummaryChat(todoChats, confirmResult) {
             return;
         }
     } else {
-        console.log('[Memory Enhancement] 立即填表：检测到为空表，跳过恢复步骤，直接执行填表。');
+        console.log('[Memory Enhancement] 立即填表：已有默认内容或表格为空，跳过恢复步骤，直接执行填表。');
     }
 
     const { piece: referencePiece } = USER.getChatPiece();

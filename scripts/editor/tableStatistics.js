@@ -41,7 +41,7 @@ async function updataTableStatisticsData(container) {
     const { piece, deep } = BASE.getLastSheetsPiece();
     const sheetsData = BASE.sheetsData.context;
     if (!piece || !piece.hash_sheets) return;
-    const sheets = BASE.hashSheetsToSheets(piece.hash_sheets);
+    const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(piece));
     const cellHistories = sheetsData.map(sheet => sheet.cellHistory);
     const sheetDataPrompt = sheets.map((sheet, index) => sheet.getTableText(index)).join('\n')
     const sheetsValueCount = estimateTokenCount(sheetDataPrompt);

@@ -1,3 +1,4 @@
+import { defaultPrompt } from './scripts/runtime/tableDefaults.js';
 import { APP, BASE, DERIVED, EDITOR, SYSTEM, USER } from './core/manager.js';
 import { openTableRendererPopup, updateSystemMessageTableStatus } from "./scripts/renderer/tablePushToChat.js";
 import { loadSettings } from "./scripts/settings/userExtensionSetting.js";
@@ -25,7 +26,7 @@ import {
 
 console.log("______________________记忆插件：开始加载______________________")
 
-const VERSION = '2.2.14-HK.2'
+const VERSION = '2.2.14-HK.3'
 
 /**
  * 通过表格索引查找表格结构
@@ -172,14 +173,14 @@ export function getTablePrompt(eventData, isPureData = false) {
  * @returns {string} 表格相关提示词
  */
 export function getTablePromptByPiece(piece, isPureData = false) {
-    const {hash_sheets} = piece
+    const hash_sheets = BASE.activeHashes(piece)
     const sheets = BASE.hashSheetsToSheets(hash_sheets)
         .filter(sheet => sheet.enable)
         .filter(sheet => sheet.sendToContext !== false);
     console.log("构建提示词时的信息 (已过滤)", hash_sheets, sheets)
     const customParts = isPureData ? ['title', 'headers', 'rows'] : ['title', 'node', 'headers', 'rows', 'editRules'];
     const sheetDataPrompt = sheets.map((sheet, index) => sheet.getTableText(index, customParts, piece)).join('\n')
-    return sheetDataPrompt
+    return isPureData ? sheetDataPrompt : sheetDataPrompt + defaultPrompt(sheets, USER.getContext().chatMetadata?.hkTableDefaults)
 }
 
 /**
@@ -388,7 +389,7 @@ async function onChatChanged() {
                 break;
             }
         }
-        if (isDataEmpty) {
+        if (isDataEmpty && !USER.getContext().chatMetadata?.hkTableDefaults) {
             BASE.initHashSheet(true);// 强制应用模板
             updateSheetsView();
         }

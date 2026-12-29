@@ -1,3 +1,4 @@
+import { protectedCount } from './tableDefaults.js';
 // absoluteRefresh.js
 import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js';
 import { convertOldTablesToNewSheets } from "../../index.js";
@@ -134,8 +135,15 @@ export async function getPromptAndRebuildTable(templateName = '', additionalProm
     }
 }
 
+function blockDefaultRebuild() {
+    if (!protectedCount(USER.getContext().chatMetadata?.hkTableDefaults)) return false
+    EDITOR.info('已有默认行，无法整表重建。请使用独立填表追加或更新未保护行。')
+    return true
+}
+
 export async function rebuildTableActions(force = false, silentUpdate = USER.tableBaseSetting.bool_silent_refresh, chatToBeUsed = '') {
     let r = '';
+    if (blockDefaultRebuild()) return 'cancel'
     if (!SYSTEM.lazy('rebuildTableActions', 1000)) return;
     console.log('开始重新生成完整表格');
     const isUseMainAPI = $('#use_main_api').prop('checked');
@@ -272,6 +280,7 @@ export async function rebuildTableActions(force = false, silentUpdate = USER.tab
                         return;
                     }
                 }
+                if (blockDefaultRebuild()) return 'cancel'
                 const { piece } = USER.getChatPiece()
                 if (piece) {
                     for (const index in cleanContentTable) {
@@ -762,7 +771,7 @@ export async function executeIncrementalUpdateFromSummary(
             return 'success';
         }
         try {
-            executeTableEditActions(matches, referencePiece)
+            if (!executeTableEditActions(matches, referencePiece)) return 'success'
         } catch (e) {
             EDITOR.error("执行表格操作指令时出错: ", e.message, e);
             console.error("错误原文: ", matches.join('\n'));
@@ -796,7 +805,7 @@ export async function updateSceneTime() {
             return;
         }
 
-        const sheets = BASE.hashSheetsToSheets(lastestPiece.hash_sheets);
+        const sheets = BASE.hashSheetsToSheets(BASE.activeHashes(lastestPiece));
         const enabledSheets = sheets.filter(sheet => sheet.enable);
 
         if (enabledSheets.length === 0) {
@@ -804,6 +813,11 @@ export async function updateSceneTime() {
             return;
         }
 
+        const lockedRows = USER.getContext().chatMetadata?.hkTableDefaults?.sheets[enabledSheets[0].uid]
+        if (lockedRows?.slice(1).some(row => row[0] === enabledSheets[0].hashSheet[1]?.[0])) {
+            EDITOR.info('场景更新的目标行已保存为默认，请手动修改。')
+            return 'cancel'
+        }
         const chatStairs = USER.tableBaseSetting?.clear_up_stairs || 20;
         const chatHistory = await getRecentChatHistory(
             USER.getContext().chat,
@@ -868,7 +882,7 @@ export async function updateSceneTime() {
         }
 
         try {
-            executeTableEditActions(matches, lastestPiece);
+            if (!executeTableEditActions(matches, lastestPiece)) return 'success';
         } catch (e) {
             EDITOR.error("执行场景更新指令时出错: ", e.message, e);
             console.error("错误原文: ", matches.join('\n'));

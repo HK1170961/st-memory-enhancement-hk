@@ -1,3 +1,4 @@
+import { recordSheetSave } from '../../scripts/runtime/tableDefaults.js';
 import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js';
 import { SheetBase } from "./base.js";
 import { cellStyle, filterSavingData } from "./utils.js";
@@ -208,6 +209,7 @@ export class Sheet extends SheetBase {
             if (!targetPiece.hash_sheets) targetPiece.hash_sheets = {};
             targetPiece.hash_sheets[this.uid] = this.hashSheet?.map(row => row.map(hash => hash));
             console.log('保存表格数据', targetPiece, this.hashSheet);
+            recordSheetSave(targetPiece, this, USER.getContext().chatMetadata?.hkTableDefaults, !manualSave);
             if (!manualSave) USER.saveChat();
 
             return this;
