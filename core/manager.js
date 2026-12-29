@@ -371,7 +371,7 @@ export const DERIVED = {
 export const SYSTEM = {
     getTemplate: (name) => {
         console.log('getTemplate', name);
-        return APP.renderExtensionTemplateAsync('third-party/st-memory-enhancement/assets/templates', name);
+        return APP.renderExtensionTemplateAsync('third-party/' + new URL('../', import.meta.url).pathname.split('/').at(-2) + '/assets/templates', name);
     },
 
     codePathLog: function (context = '', deep = 2) {

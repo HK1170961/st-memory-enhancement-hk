@@ -2,17 +2,17 @@
 
 基于 [muyoo 的 st-memory-enhancement 2.2.14](https://github.com/muyoou/st-memory-enhancement) 修改。感谢原作者和上游贡献者。下方保留上游介绍。
 
-## 2.2.14-HK.1
+## 2.2.14-HK.2
 
 支持单独更新剧情时间、地点和角色，保留独立填表与“无需思考”开关，增加腾讯 TokenHub 调用。
 
 在酒馆的“扩展 → 安装扩展”中粘贴下面的地址，安装后刷新。
 
 ```text
-https://github.com/HK1170961/st-memory-enhancement.git
+https://github.com/HK1170961/st-memory-enhancement-hk.git
 ```
 
-**从原版迁移** 请先导出插件设置、表格和总结模板，并备份聊天 JSONL 与原插件目录。原版与本版使用同一目录名，需先移走旧目录，避免两个版本同时加载。保留原设置字段。更换设备后可能需要重新填写密钥。请勿将个人数据和密钥提交到仓库。
+**从原版迁移** 请先导出插件设置、表格和总结模板，并备份聊天 JSONL 与原插件目录。本版使用独立目录 st-memory-enhancement-hk。安装前请先停用原版或旧版 HK 插件并刷新，避免同时写入同一份聊天。无需删除旧插件。保留原设置字段。更换设备后可能需要重新填写密钥。请勿将个人数据和密钥提交到仓库。
 
 **腾讯 HY** 在需要使用独立接口的功能中取消“使用主 API”，填写 https://tokenhub.tencentmaas.com/v1 和模型 ID（例如 hy3），填写自己的 TokenHub 密钥，清空表格代理地址。通过酒馆自定义接口转发。建议先测试连接。
 
@@ -91,7 +91,7 @@ https://github.com/HK1170961/st-memory-enhancement.git
        <img src="https://github.com/user-attachments/assets/67904e14-dc8d-4d7c-a1a8-d24253b72621" alt="安装插件步骤 1" style="max-width:70%; border-radius: 5px;">
    </p>
 
-2. **输入插件地址：** 在弹出的窗口中，输入插件的 GitHub 地址 `https://github.com/HK1170961/st-memory-enhancement.git` ，然后选择 `Install for all users`
+2. **输入插件地址：** 在弹出的窗口中，输入插件的 GitHub 地址 `https://github.com/HK1170961/st-memory-enhancement-hk.git` ，然后选择 `Install for all users`
 
    <p align="center">
        <img src="https://github.com/user-attachments/assets/9f39015f-63bb-4741-bb7f-740c02f1de17" alt="安装插件步骤 2" style="max-width:70%; border-radius: 5px;">

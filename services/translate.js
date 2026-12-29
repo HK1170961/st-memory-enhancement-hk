@@ -10,7 +10,7 @@ let _translations = undefined;
  */
 async function fetchTranslations(locale) {
     try {
-        const response = await fetch(`/scripts/extensions/third-party/st-memory-enhancement/assets/locales/${locale}.json`);
+        const response = await fetch(new URL(`../assets/locales/${locale}.json`, import.meta.url));
         if (!response.ok) {
             console.warn(`Could not load translations for ${locale}, falling back to zh-cn`);
             // Fallback to Chinese if requested locale is not available
