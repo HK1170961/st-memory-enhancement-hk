@@ -1,69 +1,38 @@
-// Cell history is append-only. Keep the exact cell IDs, without copying chat text.
-export function captureDefaults(sheets) {
+// Regeneration can remove the entire assistant message before the prompt is built.
+// Anchor the snapshot to the preceding message, never to a reusable floor number alone.
+export function captureDefaults(sheets, chat, index) {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2)
+    const previous = chat[index - 1]
+    if (previous) previous.hkRetryAnchor = id
     return {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+        id, mode: 'retry', first: index === 0,
         sheets: Object.fromEntries(sheets.map(s => [s.uid, s.hashSheet.map(row => row.slice())]))
     }
 }
 
-export function protectedCount(defaults) {
-    return Object.values(defaults?.sheets ?? {}).reduce((n, rows) => n + rows.length - 1, 0)
+export function retryAt({ chat, chatMetadata }, index) {
+    const snapshot = chatMetadata?.hkTableDefaults
+    if (snapshot?.mode !== 'retry' || !Number.isInteger(index) || index < 0 || index > chat.length || chat[index]?.is_user) return
+    if (index === 0 ? snapshot.first : chat[index - 1]?.hkRetryAnchor === snapshot.id) return snapshot
 }
 
-// A message from before this save cannot supply newer rows. Leave history untouched.
-export function activeHashes(piece, defaults) {
-    if (!defaults) return piece.hash_sheets
-    const hashes = { ...piece.hash_sheets }
-    for (const [uid, rows] of Object.entries(defaults.sheets)) {
-        if (!hashes[uid] || piece.hkDefaultIds?.[uid] !== (defaults.revisions?.[uid] ?? defaults.id)) hashes[uid] = rows
-    }
-    return hashes
+export function promptSnapshot(ctx) {
+    const chat = ctx.chat
+    const last = chat.length - 1
+    // The assistant may already have been removed, including in group chats.
+    return retryAt(ctx, chat.length) ?? retryAt(ctx, last)
 }
 
-export function recordSheetSave(piece, sheet, defaults, manual) {
-    const saved = defaults?.sheets[sheet.uid]
-    if (!saved) return
-    if (manual) {
-        // Carry manual corrections forward, without protecting new rows.
-        const locked = new Set(saved.slice(1).map(row => row[0]))
-        const corrected = sheet.hashSheet
-            .filter((row, i) => !i || locked.has(row[0])).map(row => row.slice())
-        if (JSON.stringify(corrected) !== JSON.stringify(saved)) {
-            defaults.sheets[sheet.uid] = corrected
-            defaults.revisions ??= {}
-            defaults.revisions[sheet.uid] = Date.now().toString(36) + Math.random().toString(36).slice(2)
-        }
-    }
-    piece.hkDefaultIds ??= {}
-    piece.hkDefaultIds[sheet.uid] = defaults.revisions?.[sheet.uid] ?? defaults.id
-}
-
-export function defaultPrompt(sheets, defaults) {
-    if (!defaults) return ''
-    const rules = []
-    sheets.forEach((sheet, i) => {
-        const ids = new Set(defaults.sheets[sheet.uid]?.slice(1).map(row => row[0]))
-        const locked = sheet.hashSheet.slice(1).flatMap((row, j) => ids.has(row[0]) ? [j] : [])
-        if (locked.length) rules.push('表' + i + '的行号 ' + locked.join(','))
-    })
-    return rules.length ? '\n以下默认行只读，禁止修改或删除：' + rules.join('；') +
-        '。可用 insertRow 新增，下一次填表才可修改或删除新增行。' : ''
-}
-
-// Freeze eligibility before sorting/executing this response, including deletes after inserts.
-export function editGuard(sheets, defaults) {
-    if (!defaults) return () => true
-    const editable = sheets.map(sheet => {
-        const saved = defaults.sheets[sheet.uid]
-        if (!saved) return null
-        const locked = new Set(saved.slice(1).map(row => row[0]))
-        return new Set(sheet.hashSheet.slice(1).map(row => row[0]).filter(id => !locked.has(id)))
-    })
-    return ({ type, action: { tableIndex, rowIndex, data } }) => {
-        const allowed = editable[tableIndex]
-        if (!allowed) return true
-        if (type === 'insert') return !!data && Object.keys(data).length > 0
-        return Number.isInteger(rowIndex) && rowIndex >= 0 &&
-            allowed.has(sheets[tableIndex].hashSheet[rowIndex + 1]?.[0])
-    }
+// Seed the message itself for independent fills, empty responses and skipped fills.
+// A re-render of the same swipe must not overwrite completed work.
+export function seedReply(ctx, index) {
+    const piece = ctx.chat[index]
+    const snapshot = retryAt(ctx, index)
+    if (!piece || !snapshot) return false
+    const key = snapshot.id + ':' + (piece.swipe_id ?? 0)
+    if (piece.hkRetrySeed === key && piece.hash_sheets) return false
+    piece.hkRetrySeed = key
+    piece.hash_sheets = structuredClone(snapshot.sheets)
+    delete piece.tableEditMatches
+    return true
 }

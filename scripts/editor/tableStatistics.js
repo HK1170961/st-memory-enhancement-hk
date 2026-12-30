@@ -1,6 +1,6 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk5';
-import { Cell } from '../../core/table/cell.js?v=hk5';
-import {estimateTokenCount} from "../settings/standaloneAPI.js?v=hk5";
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk6';
+import { Cell } from '../../core/table/cell.js?v=hk6';
+import {estimateTokenCount} from "../settings/standaloneAPI.js?v=hk6";
 
 const statistics = `
 <style>

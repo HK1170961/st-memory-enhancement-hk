@@ -1,22 +1,22 @@
-import { activeHashes } from '../scripts/runtime/tableDefaults.js?v=hk5';
-import { TTable } from "./tTableManager.js?v=hk5";
-import applicationFunctionManager from "../services/appFuncManager.js?v=hk5";
+import { promptSnapshot } from '../scripts/runtime/tableDefaults.js?v=hk6';
+import { TTable } from "./tTableManager.js?v=hk6";
+import applicationFunctionManager from "../services/appFuncManager.js?v=hk6";
 // 移除旧表格系统引用
-import { consoleMessageToEditor } from "../scripts/settings/devConsole.js?v=hk5";
-import { calculateStringHash, generateRandomNumber, generateRandomString, lazy, readonly, } from "../utils/utility.js?v=hk5";
-import { defaultSettings } from "../data/pluginSetting.js?v=hk5";
-import { Drag } from "../components/dragManager.js?v=hk5";
-import { PopupMenu } from "../components/popupMenu.js?v=hk5";
-import { buildSheetsByTemplates, convertOldTablesToNewSheets } from "../index.js?v=hk5";
-import { getRelativePositionOfCurrentCode } from "../utils/codePathProcessing.js?v=hk5";
-import { pushCodeToQueue } from "../components/_fotTest.js?v=hk5";
-import { createProxy, createProxyWithUserSetting } from "../utils/codeProxy.js?v=hk5";
-import { refreshTempView } from '../scripts/editor/tableTemplateEditView.js?v=hk5';
-import { newPopupConfirm, PopupConfirm } from "../components/popupConfirm.js?v=hk5";
-import { refreshContextView } from "../scripts/editor/chatSheetsDataView.js?v=hk5";
-import { updateSystemMessageTableStatus } from "../scripts/renderer/tablePushToChat.js?v=hk5";
-import {taskTiming} from "../utils/system.js?v=hk5";
-import {updateSelectBySheetStatus} from "../scripts/editor/tableTemplateEditView.js?v=hk5";
+import { consoleMessageToEditor } from "../scripts/settings/devConsole.js?v=hk6";
+import { calculateStringHash, generateRandomNumber, generateRandomString, lazy, readonly, } from "../utils/utility.js?v=hk6";
+import { defaultSettings } from "../data/pluginSetting.js?v=hk6";
+import { Drag } from "../components/dragManager.js?v=hk6";
+import { PopupMenu } from "../components/popupMenu.js?v=hk6";
+import { buildSheetsByTemplates, convertOldTablesToNewSheets } from "../index.js?v=hk6";
+import { getRelativePositionOfCurrentCode } from "../utils/codePathProcessing.js?v=hk6";
+import { pushCodeToQueue } from "../components/_fotTest.js?v=hk6";
+import { createProxy, createProxyWithUserSetting } from "../utils/codeProxy.js?v=hk6";
+import { refreshTempView } from '../scripts/editor/tableTemplateEditView.js?v=hk6';
+import { newPopupConfirm, PopupConfirm } from "../components/popupConfirm.js?v=hk6";
+import { refreshContextView } from "../scripts/editor/chatSheetsDataView.js?v=hk6";
+import { updateSystemMessageTableStatus } from "../scripts/renderer/tablePushToChat.js?v=hk6";
+import {taskTiming} from "../utils/system.js?v=hk6";
+import {updateSelectBySheetStatus} from "../scripts/editor/tableTemplateEditView.js?v=hk6";
 
 let derivedData = {}
 
@@ -271,13 +271,15 @@ export const BASE = {
         return { deep: -1, piece: BASE.initHashSheet() }
     },
     getReferencePiece(){
+        const snapshot = promptSnapshot(USER.getContext())
+        if (snapshot) return { hash_sheets: snapshot.sheets }
         const swipeInfo = USER.isSwipe()
         console.log("获取参考片段", swipeInfo)
         const {piece} = swipeInfo.isSwipe?swipeInfo.deep===-1?{piece:BASE.initHashSheet()}: BASE.getLastSheetsPiece(swipeInfo.deep-1,1000,false):BASE.getLastSheetsPiece()
         return piece
     },
     activeHashes(piece) {
-        return activeHashes(piece, USER.getContext().chatMetadata?.hkTableDefaults)
+        return piece.hash_sheets
     },
     hashSheetsToSheets(hashSheets) {
         if (!hashSheets) {

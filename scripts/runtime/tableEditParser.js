@@ -1,6 +1,6 @@
-import { editGuard } from './tableDefaults.js?v=hk5';
-import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js?v=hk5';
-import { parseLooseDict } from '../../utils/stringUtil.js?v=hk5';
+import { retryAt } from './tableDefaults.js?v=hk6';
+import { BASE, DERIVED, USER, EDITOR } from '../../core/manager.js?v=hk6';
+import { parseLooseDict } from '../../utils/stringUtil.js?v=hk6';
 
 /**
  * 修复值中不正确的转义单引号
@@ -84,14 +84,17 @@ export function parseTableEditTag(piece, mesIndex = -1, ignoreCheck = false) {
     tableEditActions.forEach((action, index) => tableEditActions[index].action = classifyParams(formatParams(action.param)))
     console.log("解析到的表格编辑指令", tableEditActions)
 
-    const { piece: prePiece } = mesIndex === -1 ? BASE.getLastSheetsPiece(1) : BASE.getLastSheetsPiece(mesIndex - 1, 1000, false)
-    const enabledSheets = BASE.hashSheetsToSheets(BASE.activeHashes(prePiece)).filter(sheet => sheet.enable)
+    const snapshot = retryAt(USER.getContext(), mesIndex === -1 ? USER.getContext().chat.indexOf(piece) : mesIndex)
+    const hashes = snapshot?.sheets ?? (mesIndex === -1
+        ? BASE.getLastSheetsPiece(1)
+        : BASE.getLastSheetsPiece(mesIndex - 1, 1000, false)).piece.hash_sheets
+    const enabledSheets = BASE.hashSheetsToSheets(hashes).filter(sheet => sheet.enable)
     const sheets = enabledSheets.filter(sheet => sheet.sendToContext !== false)
     console.log("执行指令时的信息", sheets)
     executeBatch(tableEditActions, sheets)
     enabledSheets.forEach(sheet => sheet.save(piece, true))
     console.log("聊天模板：", BASE.sheetsData.context)
-    console.log("获取到的表格数据", prePiece)
+    console.log("获取到的表格数据", hashes)
     console.log("测试总chat", USER.getContext().chat)
     return true
 }
@@ -105,8 +108,7 @@ export function executeTableEditActions(matches, referencePiece) {
     tableEditActions.forEach((action, index) => tableEditActions[index].action = classifyParams(formatParams(action.param)))
     console.log("解析到的表格编辑指令", tableEditActions)
 
-    const sourceSheets = USER.getContext().chatMetadata?.hkTableDefaults
-        ? (BASE.getLastestSheets() ?? BASE.getChatSheets()) : BASE.getChatSheets()
+    const sourceSheets = BASE.getLastestSheets() ?? BASE.getChatSheets()
     const enabledSheets = sourceSheets.filter(sheet => sheet.enable)
     const sheets = enabledSheets.filter(sheet => sheet.sendToContext !== false)
     if (!sheets || sheets.length === 0) {
@@ -130,14 +132,10 @@ export function executeTableEditActions(matches, referencePiece) {
 }
 
 function executeBatch(actions, sheets) {
-    const allowed = editGuard(sheets, USER.getContext().chatMetadata?.hkTableDefaults)
-    let skipped = 0
     let changed = false
     for (const action of sortActions(actions)) {
-        if (!allowed(action)) skipped++
-        else if (executeAction(action, sheets) === 1) changed = true
+        if (executeAction(action, sheets) === 1) changed = true
     }
-    if (skipped) EDITOR.info(`默认行保护已跳过 ${skipped} 条指令。`)
     return changed
 }
 

@@ -1,16 +1,15 @@
-import { protectedCount } from './tableDefaults.js?v=hk5';
 // absoluteRefresh.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk5';
-import { convertOldTablesToNewSheets } from "../../index.js?v=hk5";
-import { executeTableEditActions, getTableEditTag } from "../runtime/tableEditParser.js?v=hk5";
-import JSON5 from '../../utils/json5.min.mjs?v=hk5'
-import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk5";
-import { TableTwoStepSummary } from "./separateTableUpdate.js?v=hk5";
-import { estimateTokenCount, handleCustomAPIRequest, handleMainAPIRequest } from "../settings/standaloneAPI.js?v=hk5";
-import { profile_prompts } from "../../data/profile_prompts.js?v=hk5";
-import { Form } from '../../components/formManager.js?v=hk5';
-import { refreshRebuildTemplate } from "../settings/userExtensionSetting.js?v=hk5"
-import { safeParse } from '../../utils/stringUtil.js?v=hk5';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk6';
+import { convertOldTablesToNewSheets } from "../../index.js?v=hk6";
+import { executeTableEditActions, getTableEditTag } from "../runtime/tableEditParser.js?v=hk6";
+import JSON5 from '../../utils/json5.min.mjs?v=hk6'
+import { updateSystemMessageTableStatus } from "../renderer/tablePushToChat.js?v=hk6";
+import { TableTwoStepSummary } from "./separateTableUpdate.js?v=hk6";
+import { estimateTokenCount, handleCustomAPIRequest, handleMainAPIRequest } from "../settings/standaloneAPI.js?v=hk6";
+import { profile_prompts } from "../../data/profile_prompts.js?v=hk6";
+import { Form } from '../../components/formManager.js?v=hk6';
+import { refreshRebuildTemplate } from "../settings/userExtensionSetting.js?v=hk6"
+import { safeParse } from '../../utils/stringUtil.js?v=hk6';
 
 // 在解析响应后添加验证
 function validateActions(actions) {
@@ -135,15 +134,8 @@ export async function getPromptAndRebuildTable(templateName = '', additionalProm
     }
 }
 
-function blockDefaultRebuild() {
-    if (!protectedCount(USER.getContext().chatMetadata?.hkTableDefaults)) return false
-    EDITOR.info('已有默认行，无法整表重建。请使用独立填表追加或更新未保护行。')
-    return true
-}
-
 export async function rebuildTableActions(force = false, silentUpdate = USER.tableBaseSetting.bool_silent_refresh, chatToBeUsed = '') {
     let r = '';
-    if (blockDefaultRebuild()) return 'cancel'
     if (!SYSTEM.lazy('rebuildTableActions', 1000)) return;
     console.log('开始重新生成完整表格');
     const isUseMainAPI = $('#use_main_api').prop('checked');
@@ -280,7 +272,6 @@ export async function rebuildTableActions(force = false, silentUpdate = USER.tab
                         return;
                     }
                 }
-                if (blockDefaultRebuild()) return 'cancel'
                 const { piece } = USER.getChatPiece()
                 if (piece) {
                     for (const index in cleanContentTable) {
@@ -817,11 +808,6 @@ export async function updateSceneTime() {
         const spacetimeIndex = foundSpacetimeIndex !== -1 ? foundSpacetimeIndex : 0;
         const spacetimeSheet = enabledSheets[spacetimeIndex];
 
-        const lockedRows = USER.getContext().chatMetadata?.hkTableDefaults?.sheets[spacetimeSheet.uid]
-        if (lockedRows?.slice(1).some(row => row[0] === spacetimeSheet.hashSheet[1]?.[0])) {
-            EDITOR.info('场景更新的目标行已保存为默认，请手动修改。')
-            return 'cancel'
-        }
         const chatStairs = USER.tableBaseSetting?.clear_up_stairs || 20;
         const chatHistory = await getRecentChatHistory(
             USER.getContext().chat,

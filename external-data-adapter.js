@@ -10,9 +10,9 @@
  * @date 2025-10-05
  */
 
-import { executeTableEditActions, getTableEditTag } from './scripts/runtime/tableEditParser.js?v=hk5';
-import { updateSheetsView } from './index.js?v=hk5';
-import { BASE, USER } from './core/manager.js?v=hk5';
+import { executeTableEditActions, getTableEditTag } from './scripts/runtime/tableEditParser.js?v=hk6';
+import { updateSheetsView } from './index.js?v=hk6';
+import { BASE, USER } from './core/manager.js?v=hk6';
 
 /**
  * 适配器状态

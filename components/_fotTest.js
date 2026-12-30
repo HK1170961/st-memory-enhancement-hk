@@ -1,5 +1,5 @@
 // _fotTest.js
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../core/manager.js?v=hk5';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../core/manager.js?v=hk6';
 
 const TESTING = true;
 

@@ -1,8 +1,7 @@
-import { recordSheetSave } from '../../scripts/runtime/tableDefaults.js?v=hk5';
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk5';
-import { SheetBase } from "./base.js?v=hk5";
-import { cellStyle, filterSavingData } from "./utils.js?v=hk5";
-import { Cell } from "./cell.js?v=hk5";
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../manager.js?v=hk6';
+import { SheetBase } from "./base.js?v=hk6";
+import { cellStyle, filterSavingData } from "./utils.js?v=hk6";
+import { Cell } from "./cell.js?v=hk6";
 /**
  * 表格类，用于管理表格数据
  * @description 表格类用于管理表格数据，包括表格的名称、域、类型、单元格数据等
@@ -209,7 +208,6 @@ export class Sheet extends SheetBase {
             if (!targetPiece.hash_sheets) targetPiece.hash_sheets = {};
             targetPiece.hash_sheets[this.uid] = this.hashSheet?.map(row => row.map(hash => hash));
             console.log('保存表格数据', targetPiece, this.hashSheet);
-            recordSheetSave(targetPiece, this, USER.getContext().chatMetadata?.hkTableDefaults, !manualSave);
             if (!manualSave) USER.saveChat();
 
             return this;

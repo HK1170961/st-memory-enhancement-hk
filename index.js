@@ -1,32 +1,32 @@
-import { defaultPrompt } from './scripts/runtime/tableDefaults.js?v=hk5';
-import { APP, BASE, DERIVED, EDITOR, SYSTEM, USER } from './core/manager.js?v=hk5';
-import { openTableRendererPopup, updateSystemMessageTableStatus } from "./scripts/renderer/tablePushToChat.js?v=hk5";
-import { loadSettings } from "./scripts/settings/userExtensionSetting.js?v=hk5";
-import { ext_getAllTables, ext_exportAllTablesAsJson } from './scripts/settings/standaloneAPI.js?v=hk5';
-import { openTableDebugLogPopup } from "./scripts/settings/devConsole.js?v=hk5";
-import { TableTwoStepSummary } from "./scripts/runtime/separateTableUpdate.js?v=hk5";
-import { initTest } from "./components/_fotTest.js?v=hk5";
-import { initAppHeaderTableDrawer, openAppHeaderTableDrawer } from "./scripts/renderer/appHeaderTableBaseDrawer.js?v=hk5";
-import { initRefreshTypeSelector } from './scripts/runtime/absoluteRefresh.js?v=hk5';
-import {refreshTempView} from "./scripts/editor/tableTemplateEditView.js?v=hk5";
-import { functionToBeRegistered } from "./services/debugs.js?v=hk5";
-import { replaceUserTag } from "./utils/stringUtil.js?v=hk5";
-import {executeTranslation} from "./services/translate.js?v=hk5";
-import applicationFunctionManager from "./services/appFuncManager.js?v=hk5"
-import {SheetBase} from "./core/table/base.js?v=hk5";
-import { initExternalDataAdapter } from './external-data-adapter.js?v=hk5';
+import { seedReply } from './scripts/runtime/tableDefaults.js?v=hk6';
+import { APP, BASE, DERIVED, EDITOR, SYSTEM, USER } from './core/manager.js?v=hk6';
+import { openTableRendererPopup, updateSystemMessageTableStatus } from "./scripts/renderer/tablePushToChat.js?v=hk6";
+import { loadSettings } from "./scripts/settings/userExtensionSetting.js?v=hk6";
+import { ext_getAllTables, ext_exportAllTablesAsJson } from './scripts/settings/standaloneAPI.js?v=hk6';
+import { openTableDebugLogPopup } from "./scripts/settings/devConsole.js?v=hk6";
+import { TableTwoStepSummary } from "./scripts/runtime/separateTableUpdate.js?v=hk6";
+import { initTest } from "./components/_fotTest.js?v=hk6";
+import { initAppHeaderTableDrawer, openAppHeaderTableDrawer } from "./scripts/renderer/appHeaderTableBaseDrawer.js?v=hk6";
+import { initRefreshTypeSelector } from './scripts/runtime/absoluteRefresh.js?v=hk6';
+import {refreshTempView} from "./scripts/editor/tableTemplateEditView.js?v=hk6";
+import { functionToBeRegistered } from "./services/debugs.js?v=hk6";
+import { replaceUserTag } from "./utils/stringUtil.js?v=hk6";
+import {executeTranslation} from "./services/translate.js?v=hk6";
+import applicationFunctionManager from "./services/appFuncManager.js?v=hk6"
+import {SheetBase} from "./core/table/base.js?v=hk6";
+import { initExternalDataAdapter } from './external-data-adapter.js?v=hk6';
 import {
     parseTableEditTag,
     executeTableEditActions,
     getTableEditActionsStr,
     replaceTableEditTag,
     getTableEditTag,
-} from './scripts/runtime/tableEditParser.js?v=hk5';
+} from './scripts/runtime/tableEditParser.js?v=hk6';
 
 
 console.log("______________________记忆插件：开始加载______________________")
 
-const VERSION = '2.2.14-HK.5'
+const VERSION = '2.2.14-HK.6'
 
 /**
  * 通过表格索引查找表格结构
@@ -180,7 +180,7 @@ export function getTablePromptByPiece(piece, isPureData = false) {
     console.log("构建提示词时的信息 (已过滤)", hash_sheets, sheets)
     const customParts = isPureData ? ['title', 'headers', 'rows'] : ['title', 'node', 'headers', 'rows', 'editRules'];
     const sheetDataPrompt = sheets.map((sheet, index) => sheet.getTableText(index, customParts, piece)).join('\n')
-    return isPureData ? sheetDataPrompt : sheetDataPrompt + defaultPrompt(sheets, USER.getContext().chatMetadata?.hkTableDefaults)
+    return sheetDataPrompt
 }
 
 /**
@@ -328,6 +328,11 @@ async function onMessageEdited(this_edit_mes_id) {
  */
 async function onMessageReceived(chat_id) {
     if (USER.tableBaseSetting.isExtensionAble === false) return
+    const seeded = seedReply(USER.getContext(), Number(chat_id))
+    if (seeded && (USER.tableBaseSetting.step_by_step || !USER.tableBaseSetting.isAiWriteTable)) {
+        updateSheetsView()
+        await USER.saveChat()
+    }
     if (USER.tableBaseSetting.step_by_step === true && USER.getContext().chat.length > 2) {
         TableTwoStepSummary("auto");  // 请勿使用await，否则会导致主进程阻塞引起的连锁bug
     } else {
@@ -389,7 +394,7 @@ async function onChatChanged() {
                 break;
             }
         }
-        if (isDataEmpty && !USER.getContext().chatMetadata?.hkTableDefaults) {
+        if (isDataEmpty && USER.getContext().chatMetadata?.hkTableDefaults?.mode !== 'retry') {
             BASE.initHashSheet(true);// 强制应用模板
             updateSheetsView();
         }
@@ -417,10 +422,18 @@ async function onChatChanged() {
  * 滑动切换消息事件
  */
 async function onMessageSwiped(chat_id) {
-    if (USER.tableBaseSetting.isExtensionAble === false || USER.tableBaseSetting.isAiWriteTable === false) return
+    if (USER.tableBaseSetting.isExtensionAble === false) return
     const chat = USER.getContext().chat[chat_id];
     console.log("滑动切换消息", chat)
-    if (!chat.swipe_info[chat.swipe_id]) return
+    if (!chat.swipe_info?.[chat.swipe_id]) return
+    const seeded = seedReply(USER.getContext(), Number(chat_id))
+    if (USER.tableBaseSetting.isAiWriteTable === false) {
+        if (seeded) {
+            updateSheetsView()
+            await USER.saveChat()
+        }
+        return
+    }
     try {
         handleEditStrInMessage(chat)
     } catch (error) {

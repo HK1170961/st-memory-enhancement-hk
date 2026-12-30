@@ -1,8 +1,9 @@
-import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk5';
-import { executeIncrementalUpdateFromSummary, updateSceneTime } from "./absoluteRefresh.js?v=hk5";
-import { newPopupConfirm } from '../../components/popupConfirm.js?v=hk5';
+import { retryAt } from './tableDefaults.js?v=hk6'
+import {BASE, DERIVED, EDITOR, SYSTEM, USER} from '../../core/manager.js?v=hk6';
+import { executeIncrementalUpdateFromSummary, updateSceneTime } from "./absoluteRefresh.js?v=hk6";
+import { newPopupConfirm } from '../../components/popupConfirm.js?v=hk6';
 import { reloadCurrentChat } from "/script.js"
-import {getTablePrompt,initTableData, undoSheets} from "../../index.js?v=hk5"
+import {getTablePrompt,initTableData, undoSheets} from "../../index.js?v=hk6"
 
 let toBeExecuted = [];
 
@@ -131,7 +132,7 @@ export async function manualSummaryChat(todoChats, confirmResult) {
         return;
     }
 
-    if (!USER.getContext().chatMetadata?.hkTableDefaults && initialPiece.hash_sheets && Object.keys(initialPiece.hash_sheets).length > 0) {
+    if (!retryAt(USER.getContext(), USER.getChatPiece().deep) && initialPiece.hash_sheets && Object.keys(initialPiece.hash_sheets).length > 0) {
         console.log('[Memory Enhancement] 立即填表：检测到表格中有数据，执行恢复操作...');
         try {
             await undoSheets(0);
@@ -143,7 +144,7 @@ export async function manualSummaryChat(todoChats, confirmResult) {
             return;
         }
     } else {
-        console.log('[Memory Enhancement] 立即填表：已有默认内容或表格为空，跳过恢复步骤，直接执行填表。');
+        console.log('[Memory Enhancement] 立即填表：已保存重生成起点或表格为空，跳过恢复步骤，直接执行填表。');
     }
 
     const { piece: referencePiece } = USER.getChatPiece();

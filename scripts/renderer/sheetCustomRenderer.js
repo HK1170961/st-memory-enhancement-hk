@@ -1,4 +1,4 @@
-import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk5';
+import { BASE, DERIVED, EDITOR, SYSTEM, USER } from '../../core/manager.js?v=hk6';
 let sheet = null;
 let config = {};
 let selectedCustomStyle = null;

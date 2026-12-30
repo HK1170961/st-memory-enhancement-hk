@@ -1,5 +1,5 @@
-import {BASE, EDITOR, USER} from "../../core/manager.js?v=hk5";
-import {updateSystemMessageTableStatus} from "../renderer/tablePushToChat.js?v=hk5";
+import {BASE, EDITOR, USER} from "../../core/manager.js?v=hk6";
+import {updateSystemMessageTableStatus} from "../renderer/tablePushToChat.js?v=hk6";
 
 export async function customSheetsStylePopup() {
     const customStyleEditor = `
